@@ -1,12 +1,14 @@
 # 版本更新记录
 
 > @file CHANGELOG.md
-> @description `@heikeson/md-engine` 的版本更新记录，倒序累积，最新版本在最上方。GitHub Release 正文由 `.github/workflows/release.yml` 按版本段切出，因此版本标题必须写成 `## [X.Y.Z] - YYYY-MM-DD`：段内小节一律 `###` 级，段内不得出现第二个 `##` 标题。
+> @description `@heikeson/md-engine` 的版本更新记录，倒序累积，最新版本在最上方，版本号按语义化版本编号。GitHub Release 正文由 `.github/workflows/release.yml` 按版本段切出，因此版本标题必须写成 `## [X.Y.Z] - YYYY-MM-DD`：段内小节一律 `###` 级，段内不得出现第二个 `##` 标题。
 > @created 2026-10-26 23:37
-> @format 格式基准 Keep a Changelog 1.1.0。新版本按 新增 Added / 变更 Changed / 弃用 Deprecated / 移除 Removed / 修复 Fixed / 安全 Security 六类书写，本版没有变更的类别整段删除；六类之后固定接「升级与使用」与「完整变更」。
-> @updated 2026-12-04 按全局规则迁移：`update.md` 改名 `CHANGELOG.md`，版本标题改为 `## [X.Y.Z] - 日期`，历史段落只动标题行
-> @note 「升级与使用」按 npm 包口径写四项：依赖 / 配置 / 产物 / 回滚。数据库项不适用（本包不落库），镜像项由「产物」承担（`dist/` 与 npm 版本），故均不单列。
-> @note 历史段落（0.6.1 及更早）由原「更新内容 / 修复内容」机械迁移而来，只改标题行、不动正文，小节沿用合并标签。
+> @format 格式基准 Keep a Changelog 1.1.0。新版本按 新增 Added / 变更 Changed / 弃用 Deprecated / 移除 Removed / 修复 Fixed / 安全 Security 六类书写，本版没有变更的类别整段删除；六类之后固定接 `### 升级与使用 Upgrading & Usage` 与 `### 完整变更 Full Changelog`，需要时追加 `### 贡献者 Contributors`。
+> @updated 2026-12-04 01:15 按更新后的发布规范：全部 compare 链接改相对写法 `[vA...vB](../../compare/vA...vB)`，补语义化版本声明与四项必齐口径
+> @updated 2026-12-04 00:12 按全局规则迁移：`update.md` 改名 `CHANGELOG.md`，版本标题改为 `## [X.Y.Z] - 日期`，历史段落只动标题行
+> @links 段内链接一律相对形式：compare 写 `[vA...vB](../../compare/vA...vB)`，PR 写 `[#123](../../pull/123)`；每条变更末尾附对应 PR 链接，多条用 `、` 并列。不写 `https://github.com/<owner>/<repo>` 前缀，裸地址 GitHub 不会自动成链。
+> @note 「升级与使用」四项按 npm 包口径落地：数据库固定写「无，本包不落库」；镜像项由「产物」承担，写清 npm 版本与 `dist/` 产物；四项必须齐全，没有内容的写「无」，不能整项省略。
+> @note 历史段落（0.6.1 及更早）由原「更新内容 / 修复内容」机械迁移而来，只改标题行、不动正文，小节沿用合并标签；四项沿用当时的「依赖 / 配置 / 产物 / 回滚」写法。
 > @status 0.6.1 已记录
 > @readonly 由维护者（@heikeson）维护，请勿直接编辑；变更请提 issue
 
@@ -35,7 +37,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.6.0...v0.6.1
+**Full Changelog**: [v0.6.0...v0.6.1](../../compare/v0.6.0...v0.6.1)
 
 ---
 
@@ -67,7 +69,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.5.4...v0.6.0
+**Full Changelog**: [v0.5.4...v0.6.0](../../compare/v0.5.4...v0.6.0)
 
 ---
 
@@ -105,7 +107,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.5.3...v0.5.4
+**Full Changelog**: [v0.5.3...v0.5.4](../../compare/v0.5.3...v0.5.4)
 
 ---
 
@@ -144,7 +146,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.5.2...v0.5.3
+**Full Changelog**: [v0.5.2...v0.5.3](../../compare/v0.5.2...v0.5.3)
 
 ---
 
@@ -182,7 +184,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.5.1...v0.5.2
+**Full Changelog**: [v0.5.1...v0.5.2](../../compare/v0.5.1...v0.5.2)
 
 ---
 
@@ -212,7 +214,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.5.0...v0.5.1
+**Full Changelog**: [v0.5.0...v0.5.1](../../compare/v0.5.0...v0.5.1)
 
 ---
 
@@ -256,7 +258,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.4.0...v0.5.0
+**Full Changelog**: [v0.4.0...v0.5.0](../../compare/v0.4.0...v0.5.0)
 
 ---
 
@@ -309,7 +311,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.3.1...v0.4.0
+**Full Changelog**: [v0.3.1...v0.4.0](../../compare/v0.3.1...v0.4.0)
 
 ---
 
@@ -353,7 +355,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.3.0...v0.3.1
+**Full Changelog**: [v0.3.0...v0.3.1](../../compare/v0.3.0...v0.3.1)
 
 ---
 
@@ -391,7 +393,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.2.1...v0.3.0
+**Full Changelog**: [v0.2.1...v0.3.0](../../compare/v0.2.1...v0.3.0)
 
 ---
 
@@ -425,7 +427,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.2.0...v0.2.1
+**Full Changelog**: [v0.2.0...v0.2.1](../../compare/v0.2.0...v0.2.1)
 
 ---
 
@@ -468,7 +470,7 @@
 
 ### 完整变更 Full Changelog
 
-**Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.1.0...v0.2.0
+**Full Changelog**: [v0.1.0...v0.2.0](../../compare/v0.1.0...v0.2.0)
 
 ---
 

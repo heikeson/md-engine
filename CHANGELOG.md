@@ -1,20 +1,22 @@
 # 版本更新记录
 
-> @file update.md
-> @description `@heikeson/md-engine` 的版本更新记录，倒序累积。每次发版在此一次性写清「更新内容 + 修复内容」，不记录操作步骤。GitHub Release 正文由 `.github/workflows/release.yml` 从本文件同名版本段切出，故版本标题必须是 `## vX.Y.Z — 日期`。
+> @file CHANGELOG.md
+> @description `@heikeson/md-engine` 的版本更新记录，倒序累积，最新版本在最上方。GitHub Release 正文由 `.github/workflows/release.yml` 按版本段切出，因此版本标题必须写成 `## [X.Y.Z] - YYYY-MM-DD`：段内小节一律 `###` 级，段内不得出现第二个 `##` 标题。
 > @created 2026-10-26 23:37
-> @updated 2026-11-28 14:40 记录 v0.6.1：插入骨架的占位文字随语言变化，文档站整备
+> @format 格式基准 Keep a Changelog 1.1.0。新版本按 新增 Added / 变更 Changed / 弃用 Deprecated / 移除 Removed / 修复 Fixed / 安全 Security 六类书写，本版没有变更的类别整段删除；六类之后固定接「升级与使用」与「完整变更」。
+> @updated 2026-12-04 按全局规则迁移：`update.md` 改名 `CHANGELOG.md`，版本标题改为 `## [X.Y.Z] - 日期`，历史段落只动标题行
 > @note 「升级与使用」按 npm 包口径写四项：依赖 / 配置 / 产物 / 回滚。数据库项不适用（本包不落库），镜像项由「产物」承担（`dist/` 与 npm 版本），故均不单列。
+> @note 历史段落（0.6.1 及更早）由原「更新内容 / 修复内容」机械迁移而来，只改标题行、不动正文，小节沿用合并标签。
 > @status 0.6.1 已记录
 > @readonly 由维护者（@heikeson）维护，请勿直接编辑；变更请提 issue
 
 ---
 
-## v0.6.1 — 2026-11-28
+## [0.6.1] - 2026-11-28
 
 编辑器插入的骨架占位文字改为跟随生效语言：中文插入「内容」，英文插入 `Content`。公开导出只多了一个可选参数，既有调用照旧。
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
@@ -24,22 +26,24 @@
 | 文档站 | 演练场新增「布局与媒体」样例（`Columns`、`Timeline`、带宽度与放大的 `Image`），样例统一顶格书写；文档页标题上方的分组改为面包屑；复制按钮成功态由 `data-copied` 交给 CSS；首页、文档与布局样式整备 |
 | 文档与自检 | README 与对接契约（中英）补 `blockSnippet` 第二参用法；站点编辑器文档的可插入容器由 9 个更正为 12 个；自检新增「骨架占位文字随语言包变化」一条 |
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.6.1`；无新增依赖，`mermaid` 仍是可选 peer。
 - **配置**：无破坏性变更。`blockSnippet(name)` 的旧调用照常返回中文骨架；新增文案键带中英文默认值，未覆写时不影响现有页面。
 - **产物**：`dist/` 与 `dist/styles.css` 重新构建，宿主需重新构建一次；只覆盖 `--lkes-*` 的换肤方式不受影响。
 - **回滚**：把依赖改回 `0.6.0` 即可。回滚后插入的骨架固定为中文占位，正文与已存内容不受影响。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.6.0...v0.6.1
 
 ---
 
-## v0.6.0 — 2026-11-27
+## [0.6.0] - 2026-11-27
 
 新增三个容器：多列布局、时间线与视频，并整备了 `<Image />` 的宽度、对齐与放大交互。公开语法只增不改，既有类名与导出路径未变，升级只需改版本号。
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
@@ -54,22 +58,24 @@
 | 自检 | 新增九条用例：列宽下发、表外 `type` 降级、`javascript:` 来源被拦下、图片宽度补单位与对齐白名单、占比与分数宽度、`auto` 与超宽收敛、非法来源不渲染、懒加载与放大触发面可键盘访问、视频宽度与图片同口径 |
 | 文档与样例 | README（中英）、对接契约（中英）与站点语法/快速开始页同步三个新容器与 `Image` / `Video` 的宽度写法；`dev/fixtures/containers.md` 补齐 `div`、嵌套容器、Files 二级目录、TypeTable 自闭合行、Accordion 深链、Columns 固定宽度列、Timeline 富正文与 Video 占比等形态 |
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.6.0`；无新增依赖，`mermaid` 仍是可选 peer。
 - **配置**：无破坏性变更；三个容器都是新增语法，不写就不会出现在页面上，`RenderConfig`、诊断码与导出路径均未变。新增文案键 `imageZoomOpen` 带中英文默认值，未覆写时不影响现有页面。
 - **产物**：`dist/` 与 `dist/styles.css` 重新构建（新增三片样式），宿主需重新构建一次；只覆盖 `--lkes-*` 的换肤方式不受影响。
 - **回滚**：把依赖改回 `0.5.4` 即可。回滚后新容器会退回文本显示（`UNKNOWN_TAG`），原文不丢，但页面上会露出尖括号标签，需要同时撤回正文里的新容器写法。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.5.4...v0.6.0
 
 ---
 
-## v0.5.4 — 2026-11-18
+## [0.5.4] - 2026-11-18
 
 体积与安全的整备版：安装体积降到约四分之一，编辑器每批输入只解析一次，URL 闸门补齐 `srcset` / `poster` / `formaction`。渲染输出逐字未变，升级只需改版本号。
 
-### 修复内容
+### 修复 Fixed
 
 | 问题 | 修复 |
 |---|---|
@@ -81,7 +87,7 @@
 | 四个自带 rehype 插件各走一遍整树（URL 清洗、锚点、源码位置、代码元信息） | 合并为 `rehype-postprocess` 单次遍历，节点内写入次序与原链一致，SSR 输出与合并前逐字相同 |
 | `serialize()` 每次调用都重建 gfm / math / jsx 的 toMarkdown 扩展表 | 扩展表提为模块级常量；`toMarkdown` 只把它拷进每次调用的新 state，不回写原对象 |
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
@@ -90,22 +96,24 @@
 | 四个 rehype 模块改导出 per-node 函数 | `sanitizeUrlProps` / `restoreAnchors` / `applySourcePosition` / `applyCodeMeta`，不再导出插件包装 |
 | 自检新增四条断言 | 属性顺序逐字等价、`srcset` / `poster` 拦截与放行、锚点保真、`dist` 内无 sourcemap |
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.5.4`；无新增依赖，`mermaid` 仍是可选 peer。
 - **配置**：无破坏性变更；公开 props、诊断码、导出路径与 `md → AST → md` 逐字一致性均未变，内部渲染入口不进主入口。
 - **产物**：`dist/` 重新构建，安装体积明显下降。是否需要宿主重新构建取决于宿主是否在构建期固化 HTML——纯客户端渲染升版本重新打包即可生效；SSR / SSG 宿主需重新生成页面。渲染输出本身逐字未变，唯一可能让宿主察觉的差异是深链：依赖旧锚点改写行为（`#a%2Fb` 曾被还原成 `#a/b`）的目录高亮或滚动定位需要核对。
 - **回滚**：把依赖改回 `0.5.3` 即可，无数据迁移、无 API 变化。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.5.3...v0.5.4
 
 ---
 
-## v0.5.3 — 2026-11-09
+## [0.5.3] - 2026-11-09
 
 内部重构版：解析与渲染的扩展、后处理收敛到同一处声明，编辑器诊断跳过块索引，处理器按插件引用复用，并补上 `katex` 依赖声明。升级只需改版本号，无需改代码。
 
-### 修复内容
+### 修复 Fixed
 
 | 问题 | 修复 |
 |---|---|
@@ -118,7 +126,7 @@
 | 类名靠模板串拼接，`cn()` 只有两个组件在用 | `callout` / `image` / `acc-item` 改走 `cn()`，输出与原来逐字一致（仅去掉尾随空格） |
 | 5 个组件缺文件头，`"use client"` 位置不统一 | 补齐 `@file` / `@description`，指令统一放在文件头注释之后 |
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
@@ -127,22 +135,24 @@
 | 处理器缓存 | 无宿主插件时全局复用两条（开 / 关 `sourcePositions`）；宿主插件数组按引用分桶。插件数组须视为不可变值，原地改内容不会让缓存失效 |
 | 依赖说明 | README 新增「依赖约定」：`katex` 与 `@types/hast`、`@types/mdast` 放在 `dependencies` 的原因 |
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.5.3`；新增直接依赖 `katex@^0.16.0`，`mermaid` 仍是可选 peer（11.x）。
 - **配置**：无破坏性变更；`parse` 的返回值、诊断码与 `MarkdownRenderer` 的 props 均不变，新增选项都有默认值。
 - **产物**：`dist/` 与 `dist/styles.css` 重新构建，宿主需重新构建一次。
 - **回滚**：把依赖改回 `0.5.2` 即可，无数据迁移、无 API 变化。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.5.2...v0.5.3
 
 ---
 
-## v0.5.2 — 2026-11-02
+## [0.5.2] - 2026-11-02
 
 修复 `<Mermaid>` 图表交互——整块画布可拖动、初始按容器自动适配居中、触屏支持双指捏合，手势期间直接写 DOM 不再逐帧重渲染。升级只需改版本号，无需改代码。
 
-### 修复内容
+### 修复 Fixed
 
 | 问题 | 修复 |
 |---|---|
@@ -153,7 +163,7 @@
 | 图表区与卡片之间有一条 `1rem` 空白带，画布没贴住容器 | 图表区去掉内边距，画布（视口）边界与卡片边界重合；内边距移到源码视图，源码态限高改由 `<pre>` 自身承担 |
 | 放大后图形发糊 | 变换层去掉 `will-change: transform`（合成层会把 SVG 按固定倍率栅格化后再放大）；变换串固定为 2D `translate + scale` 并去掉倍率浮点尾巴，改为每帧按真实倍率重绘矢量 |
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
@@ -163,50 +173,54 @@
 | 手势性能 | 变换层 `transform` 由 `use-zoom` 直接写 DOM，手势期间不再逐帧触发 React 重新渲染；文本选择锁改为仅在拖动期间生效 |
 | 样式 | 新增 `.lkes-mermaid-viewport`；`.lkes-mermaid-canvas` 改绝对定位 + 自然尺寸，mermaid 内联的 `max-width` 由包内 CSS 接管 |
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.5.2`；`mermaid` 仍是可选 peer（建议 11.x），版本要求未变。
 - **配置**：无新增配置项；`<Mermaid>` 的 `height` 语义不变（不写 / `auto` 仍为自适应）。
 - **产物**：`dist/` 与 `dist/styles.css` 重新构建（新增 `.lkes-mermaid-viewport` 规则），宿主需重新构建一次。
 - **回滚**：把依赖改回 `0.5.1` 即可，无数据迁移、无 API 变化。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.5.1...v0.5.2
 
 ---
 
-## v0.5.1 — 2026-11-02
+## [0.5.1] - 2026-11-02
 
 `<TypeItem>` 支持自闭合写法，修复 `<TypeTable>` 只渲染表头、数据行整块丢失。升级只需改版本号。
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
 | `TypeItem` 支持自闭合写法（细节优化） | `<TypeTable>` 的行可写成 `<TypeItem name="…" type="…" default="…" />`，只给属性、说明列留空；与 `Card` / `File` 用同一套自闭合机制，`required` 布尔属性照常生效。原有 `<TypeItem>正文</TypeItem>` 块形态不变 |
 
-### 修复内容
+### 修复 Fixed
 
 | 问题 | 修复 |
 |---|---|
 | `<TypeTable>` 只渲染出表头，数据行整块丢失且无诊断 | `ITEMS.TypeItem` 未声明 `selfClosing`，`<TypeItem … />` 退回 CommonMark 的 HTML 块，被渲染管线当文本丢弃。补上声明后按容器子项正常解析，块索引的 `items` 也如实给出每一行 |
 | 站点文档 8 张属性表空白 | 中英文 `syntax` / `editor` 四份文档均使用自闭合写法，随上一条一并恢复，无需改内容 |
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.5.1`。
 - **配置**：无新增配置项；自闭合写法属语法新增（C1 只增不改），原有块形态照旧可用。
 - **产物**：`dist/` 与 `dist/styles.css` 重新构建，宿主需重新构建一次。
 - **回滚**：把依赖改回 `0.5.0` 即可；已用自闭合写法写的文章在旧版本下会退化成 HTML 块，回滚前请核对正文。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.5.0...v0.5.1
 
 ---
 
-## v0.5.0 — 2026-11-02
+## [0.5.0] - 2026-11-02
 
 新增国际化（i18n）与 RTL 支持、编辑器快捷键与性能优化、无障碍补强；组件外观自洽，宿主不再写样式补丁。不传 `locale` 的存量代码行为不变（默认 `zh-CN`）。
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
@@ -226,29 +240,31 @@
 | 新诊断 `DUPLICATE_ID` | `div id` 与标题锚点或彼此重复时提示（只提示不改写），随 i18n 拆为 `DUPLICATE_ID_ANCHOR` / `DUPLICATE_ID_DIV` |
 | 工程化 | 新增 CI 门禁（typecheck + build + selfcheck + pack）与 changesets；`build` 改为 `clean-dist → tsup → build:css`；新增依赖 `github-slugger`（重复 id 诊断）与 `intl-messageformat`（ICU） |
 
-### 修复内容
+### 修复 Fixed
 
 | 问题 | 修复 |
 |---|---|
 | 切语言丢光标与撤销栈 | 编辑器重建依赖收敛，placeholder 走 `Compartment` 热替换，切语言不再重挂载 |
 | `tsup` 自动 clean 与 d.ts 竞争 | 移除 `tsup` 的 `clean`，改由 `dev/clean-dist.mjs` 在构建前统一清理 |
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.5.0`；新增直接依赖 `github-slugger`、`intl-messageformat`，随包安装，无需手工处理；`mermaid` 仍为可选 peer。
 - **配置**：新增可选 `locale` / `messages` / `fallbackLocale` 与编辑器 `placeholder`，全部带默认值（缺省等于原有 `zh-CN` 文案）；要换语言在根节点包一层 `MdEngineProvider`。
 - **产物**：`dist/` 与 `dist/styles.css` 重新构建；新增 `./locales/zh-CN`、`./locales/en-US` 两个子路径导出，宿主需重新构建一次。
 - **回滚**：把依赖改回 `0.4.0` 即可；仅用到默认中文文案的项目无需改动代码，自建 `messages` 补丁的项目回滚后失效。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.4.0...v0.5.0
 
 ---
 
-## v0.4.0 — 2026-11-01
+## [0.4.0] - 2026-11-01
 
 新增 `<Mermaid>` 容器与 `/mermaid` 交互图表入口（懒加载、缩放拖动、SVG/PNG 导出），图表配色改为包内自带亮/暗两套。不用图表的页面可完全忽略，主入口零引用。
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
@@ -261,7 +277,7 @@
 | 图表高度默认自适应 | `height` 未指定 / 空串 / `auto` 一律自动高度（图表多高就多高，超长交给页面滚动），不再用固定的 420px 裁切；只有显式给正数才限高 |
 | 图表配色（自带两套） | **不读宿主任何 CSS 变量**。亮/暗两套内置在 `styles/mermaid.css` 的组件作用域（`--lkes-chart-*`，祖先带 `.dark` 自动切暗）；换色用 `configureChartTheme({ light, dark })` 或覆盖同名变量，取色优先级「JS 配置 → CSS 变量 → 内置」 |
 
-### 修复内容（暗色）
+### 修复与补记 Fixed & Notes
 
 | 问题 | 修复 |
 |---|---|
@@ -270,36 +286,38 @@
 | 块索引 | 图表块按 `source` + `reason: "mermaid"` 暴露，编辑器按源码块处理，不做结构化编辑 |
 | 主入口新导出 | `MermaidPlaceholder`、`MermaidProps`、`sliceRawBody`、`MERMAID_MAX_BYTES`、`Diagnostic` / `DiagnosticCode` 类型 |
 
-### 修复内容
+### 修复 Fixed
 
 | 问题 | 修复 |
 |---|---|
 | 容器体被 Markdown 解析（新增容器引入时） | `rawBody` 容器的子节点在 mdast 装配阶段丢弃，改用 token 原文切片；序列化逐字回写，不转义、不重排 |
 | 空容器渲染白屏 | 空源码/超限/渲染失败三种情况都降级为源码块，不出现空白区域 |
 
-### 说明
+### 说明 Notes
 
 - 围栏 ` ```mermaid ` 语义不变，仍是代码块，宿主既有的围栏渲染不受影响；两种写法可并存。
 - `/mermaid` 的产物**不含** `"use client"` 指令（打包器会剥离模块级指令），须由使用方的**客户端组件**引入。
 - 依赖：`mermaid` 为可选 peer（建议 11.x），`dompurify` 为直接依赖（随包安装）。
 - 诊断只做"空源码"与"超限"两条：源码里出现字面量 `</Mermaid>` 时行为已由"只认结尾处的闭合标签"约束，无需额外诊断码。
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.4.0`；`mermaid` 升为可选 peer（建议 11.x），`dompurify` 为直接依赖；不用图表则无需安装 `mermaid`。
 - **配置**：无破坏性配置变更；编辑器要显示交互图表需传 `rendererConfig: { components: mermaidComponents }`，图表换色用 `configureChartTheme({ light, dark })`。
 - **产物**：`dist/` 与 `dist/styles.css` 重新构建，新增 `/mermaid` 入口产物；该入口不含 `"use client"`，须由宿主的客户端组件引入。
 - **回滚**：把依赖改回 `0.3.1` 即可；已写 `<Mermaid>` 的文章在旧版本下会被当成未知标签按文本显示，回滚前请先摘掉或保留围栏写法。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.3.1...v0.4.0
 
 ---
 
-## v0.3.1 — 2026-10-28
+## [0.3.1] - 2026-10-28
 
 新增 `div` 通用容器与行内子项写法；修复白名单外标签内容整块消失、嵌套超限往返不闭合等解析问题。升级只需改版本号。
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
@@ -310,7 +328,7 @@
 | 块索引递归 | `VisualBlock.blocks` 递归进 `list` / `listItem` / `blockquote`，列表与引用里的容器可在索引中定位 |
 | 自检与开发页 | 新增 `npm run selfcheck`（26 项断言：结构 / 渲染 / 结构等价 / 幂等 / 字节一致 / 诊断 / 块索引）；dev 页加错误边界，渲染异常显示错误而不是白屏 |
 
-### 修复内容
+### 修复 Fixed
 
 | 问题 | 修复 |
 |---|---|
@@ -321,27 +339,29 @@
 | 子项内含空行时子项塌陷成多个 | 折叠粒度由「段落内」提升到「父节点子序列」 |
 | dev 页整页白屏 | 缩进探测违反 micromark 的调用契约（未消费即前进、空 token 即 exit），dev 构建下抛断言导致 React 卸载整棵树；两处均已修正 |
 
-### 说明
+### 说明 Notes
 
 - 缩进仍不参与排版：容器内正文顶格书写；被当成缩进代码块时由 `INDENT_AS_CODE` 提示，内容不改写。
 - 缩进代码块写回为围栏（` ``` `）、CRLF 归一为 LF，属既有规范化，语义不变。
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.3.1`，依赖清单无变化。
 - **配置**：无新增配置项；新增诊断码 `INDENT_AS_CODE`（只提示不改写，可按需在诊断面板过滤）。
 - **产物**：`dist/` 与 `dist/styles.css` 重新构建；`npm run selfcheck` 仅供开发自检，不进发布包。
 - **回滚**：把依赖改回 `0.3.0` 即可；已用 `<div>` 容器或行内子项写法的文章在旧版本下会退化为文本/HTML 块，回滚前请核对正文。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.3.0...v0.3.1
 
 ---
 
-## v0.3.0 — 2026-10-27
+## [0.3.0] - 2026-10-27
 
 样式改为原生 CSS 并产出 `dist/styles.css`，宿主不装 Tailwind 也能正常显示；配色收敛为 9 个 `--lkes-*` 令牌。升级后宿主改引 `styles.css` 即可，组件与属性未变。
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
@@ -351,65 +371,69 @@
 | 配色令牌 `--lkes-*` | 收敛为 9 个令牌（`bg` / `fg` / `muted` / `fill` / `border` / `accent` / `ring` / `radius` / `overlay`），默认优先读宿主既有语义变量（`--background` / `--foreground` / `--border` / `--primary` / `--ring` / `--radius` 等），读不到用包内中性色，宿主什么都不配也能正常显示 |
 | 编辑器字色 | CodeMirror 行内字色改用 `--lkes-muted`，与正文令牌同源 |
 
-### 修复内容
+### 修复 Fixed
 
 | 问题 | 修复 |
 |---|---|
 | 宿主未装 Tailwind 时样式不可用 | 旧版样式是带 `@apply` 的源码，宿主没有 Tailwind 管线会直接编译失败；现改为原生 CSS + 令牌默认值，无需 Tailwind 即可显示 |
 
-### 说明
+### 说明 Notes
 
 - 向后兼容：组件名、属性语义、语义类名、四个导出路径均未变，`styles/engine.css` 保留为转发入口，旧引入路径继续可用。
 - 样式实现方式调整，视觉以同一套语义类与令牌为准；宿主既有的类级覆盖继续有效。
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.3.0`，依赖清单无变化。
 - **配置**：无新增配置项；配色走 9 个 `--lkes-*` 令牌，不配也有默认值。宿主没装 Tailwind 时不再报错，装了也可继续用同名变量覆盖。
 - **产物**：`dist/styles.css` 为新生效的样式入口，宿主只需引入一次 `@heikeson/md-engine/styles.css`；旧 `styles/engine.css` 保留为转发入口，无需立刻改。
 - **回滚**：把依赖改回 `0.2.1` 即可；回滚后样式需宿主自带 Tailwind 4 管线，否则样式失效。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.2.1...v0.3.0
 
 ---
 
-## v0.2.1 — 2026-10-26
+## [0.2.1] - 2026-10-26
 
 仅文档与元数据：重写 README、新增 `AGENT.md`，`dist/` 与 `0.2.0` 行为一致。可不升级。
 
-### 更新内容
+### 新增与变更 Added & Changed
 
 | 内容 | 说明 |
 |---|---|
 | README 重写 | 改为「安装 / 快速开始 / 容器语法 / API / 设计要点 / 开发 / 兼容」六段结构；补充样式作用域与自定义渲染的说明，对外表述统一为中性的独立库描述 |
 | `AGENT.md` | 新增 AI 协作者约束入口：发布规范收敛到 `docs/构建与发布.md` 第七节，明确对接契约 C1/C2/C3、入口即契约与禁止动作清单 |
 
-### 修复内容
+### 修复 Fixed
 
 | 问题 | 修复 |
 |---|---|
 | 文档残留下游项目名称 | README 与 `docs/项目结构.md` 移除下游项目名称，版本口径统一对齐 tag |
 
-### 说明
+### 说明 Notes
 
 - 本版不含代码变更：`dist/` 产物与 `0.2.0` 行为一致，差异仅在随包文档与元数据，无破坏性变更。
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：无代码变更，不必升级；要同步文档执行 `npm install @heikeson/md-engine@0.2.1` 即可。
 - **配置**：无。
 - **产物**：`dist/` 与 `0.2.0` 完全一致，随包文档与元数据更新。
 - **回滚**：无必要（`0.2.0` 行为相同）。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.2.0...v0.2.1
 
 ---
 
-## v0.2.0 — 2026-10-26
+## [0.2.0] - 2026-10-26
 
 新增 `Callout` / `File` 图标能力、文件夹图标开合双形态、`UNSAFE_HREF` / `UNKNOWN_TAG` 诊断与末端的链接闸门；数学公式往返不再被转义。无破坏性变更。
 
-### 新增内容
+### 新增 Added
 
 | 能力 | 说明 |
 |---|---|
@@ -420,7 +444,7 @@
 | `rehype-safe-anchors` | 还原锚点的 percent-encoding，使 `href` 与 `rehype-slug` 生成的 `id` 字面一致，中文标题跳转不再失效 |
 | 本地开发渲染环境 | Vite playground（5180）+ fixtures 样例 + 静态快照与往返自检脚本；仅供开发，不进发布包 |
 
-### 修复内容
+### 修复 Fixed
 
 | 问题 | 修复 |
 |---|---|
@@ -428,28 +452,27 @@
 | 未闭合容器序列化补出多余闭合标签 | `collectUnclosed` 回写 `data.closed=false`，序列化据此不补闭合标签；同时补充诊断汇总输出与容错用例 |
 | Tabs 首个选项紧贴左边框 | 头部内边距由 `px-0` 改为 `px-3`，文字左边界与正文 `p-4` 对齐 |
 
-### 行为口径调整
+### 变更 Changed
 
 - **URL 校验放宽**：放行相对路径与 `//host`，仍拒绝非白名单 scheme（`javascript:`、`data:` 等）。
 - **新增直接依赖**：`mdast-util-math`、`micromark-extension-math`（此前仅经 `remark-math` 传递引入），宿主 `npm install` 自动安装，无需手工处理。
 
-### 升级提示
+### 升级与使用 Upgrading & Usage
 
 - 无破坏性变更：已发布组件的名字与属性语义未改，语法只增不改，存量文章无需迁移。
 - 宿主升级到 `^0.2.0` 并 `npm install` 即可获得上述全部能力；引擎 `dist/` 已重新构建，样式仍随包走 `styles/engine.css`。
-
-### 升级与使用
-
 - **依赖**：`npm install @heikeson/md-engine@0.2.0`；`mdast-util-math`、`micromark-extension-math` 升为直接依赖，随包自动安装。
 - **配置**：无新增配置项；URL 校验放宽（放行相对路径与 `//host`），仍拒绝 `javascript:`、`data:` 等非白名单 scheme。
 - **产物**：`dist/` 与样式产物重新构建，宿主需重新构建一次。
 - **回滚**：把依赖改回 `0.1.0` 即可，无数据迁移；已经使用 `icon` 属性或 `div` 之外新诊断的文章需摘掉相关用法。
 
+### 完整变更 Full Changelog
+
 **Full Changelog**: https://github.com/heikeson/md-engine/compare/v0.1.0...v0.2.0
 
 ---
 
-## v0.1.0 — 2026-10-25
+## [0.1.0] - 2026-10-25
 
 首次发布到 npm，提供容器语法解析、渲染、序列化与格式化，`dist/` 三入口 + `.d.ts`，源码不入包。
 
@@ -459,11 +482,13 @@
 - 基础能力：尖括号容器语法解析、渲染、序列化与格式化；`Callout`、`Accordion`、`Cards` 等容器组件与组件属性表。
 - 内容保证：`md → AST → md` 逐字一致；节点保留 `position`，支持块索引与滚动同步。
 
-### 升级与使用
+### 升级与使用 Upgrading & Usage
 
 - **依赖**：`npm install @heikeson/md-engine@0.1.0`；`react` / `react-dom` 为 peer（>=19）。
 - **配置**：无；样式为 `@apply` 源码，需宿主自带 Tailwind 4 管线。
 - **产物**：`dist/` 三入口（主入口 / `editor` / `components`）含 `.d.ts`，源码不入包。
 - **回滚**：不适用（首发版本）。
 
-**Full Changelog**：首发版本，无上一 tag 可对比。
+### 完整变更 Full Changelog
+
+**Full Changelog**: 首发版本，无上一 tag 可对比。

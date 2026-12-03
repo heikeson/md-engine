@@ -210,6 +210,9 @@ npm run typecheck  # tsc --noEmit
 npm run build      # dist 和 dist/styles.css
 ```
 
+改代码之前的约定（契约底线、新增容器的改动清单、提交与发版边界）见
+[贡献指南.md](./贡献指南.md)。
+
 `dev/`、`docs/`、`site/` 都不进发布包，`files` 里只有 `dist`、`styles`、`README.md`、
 `README.en.md`、`对接契约.md`、`对接契约.en.md`、`LICENSE`。
 
@@ -240,7 +243,7 @@ styles/             原生 CSS 分片
 ```
 
 主入口不导出任何编辑器代码。完整的函数签名、诊断码、CSS 变量见
-[对接契约.md](./对接契约.md)，版本变更见 [update.md](./update.md)。
+[对接契约.md](./对接契约.md)，版本变更见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 兼容
 

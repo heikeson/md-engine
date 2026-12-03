@@ -1,11 +1,11 @@
 # @file release.yml
-# @description 从根目录 update.md 抽取对应版本段落，创建或更新 GitHub Release。
+# @description 从根目录 CHANGELOG.md 抽取对应版本段落，创建或更新 GitHub Release。
 #   触发：仅推送 v* tag（没有 workflow_dispatch，不能手动重跑）。
-#   正文：`## vX.Y.Z — 日期` 行之后、下一个版本标题之前的内容；标题行不进正文，末尾 `---` 与空行裁掉。
-#   tag 与 update.md 版本对不上时正文为空：未发布的 tag 改标题后重打；已发布的用 `gh release edit` 覆盖。
+#   正文：`## [X.Y.Z] - 日期` 行之后、下一个 `## ` 标题之前的内容；标题行不进正文，末尾 `---` 与空行裁掉。
+#   tag 与 CHANGELOG.md 版本对不上时正文为空：未发布的 tag 改标题后重打；已发布的用 `gh release edit` 覆盖。
 #   与 publish.yml 相互独立：Release 失败不影响 npm 发布，反之亦然。
 # @created 2026-11-05 22:51
-# @updated 2026-11-05 22:51
+# @updated 2026-12-04 CHANGELOG.md 取代 update.md，版本标题改为 `## [X.Y.Z] - 日期`
 
 name: release
 
@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   release:
-    name: 由 update.md 生成 Release
+    name: 由 CHANGELOG.md 生成 Release
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,8 +34,9 @@ jobs:
           # 完整历史，保证 Release 的 compare / generate-notes 能解析到上一版本
           fetch-depth: 0
 
-      # 抽取规则：命中 `## v<版本>`（兼容历史无 v 的 `## 0.5.2`）开始收集，
-      # 遇到下一个 `## v<数字>` 结束；末尾从后往前裁 空行 → `---` → 空行，开头裁空行。
+      # 抽取规则：命中 `## [<版本>]`（方括号内兼容带 v）跳过标题行开始收集，
+      # 遇到下一个 `## ` 标题立即结束（段内小节一律 `### ` 级，不会被误判）；
+      # 末尾从后往前裁 空行 → `---` → 空行，开头裁空行。
       - name: 抽取本版正文
         id: extract
         run: |
@@ -46,14 +47,14 @@ jobs:
           import pathlib, re, sys
 
           version = re.escape(sys.argv[1])
-          start = re.compile(rf"^## v?{version}(?!\d)")
-          next_version = re.compile(r"^## v?\d")
+          start = re.compile(rf"^## \[v?{version}\]")
+          next_heading = re.compile(r"^## ")
           lines, inside = [], False
-          for line in pathlib.Path("update.md").read_text(encoding="utf-8").splitlines():
+          for line in pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8").splitlines():
               if not inside:
                   inside = bool(start.match(line))
                   continue
-              if next_version.match(line):
+              if next_heading.match(line):
                   break
               lines.append(line)
           while lines and lines[-1].strip() in ("", "---"):
@@ -68,7 +69,7 @@ jobs:
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::update.md 中找不到 $VERSION 的段落，Release 正文改用 GitHub 自动生成"
+            echo "::warning::CHANGELOG.md 中找不到 $VERSION 的段落，Release 正文改用 GitHub 自动生成"
           fi
 
       - name: 创建或更新 Release

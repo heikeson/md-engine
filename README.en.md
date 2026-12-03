@@ -225,6 +225,10 @@ npm run typecheck  # tsc --noEmit
 npm run build      # dist and dist/styles.css
 ```
 
+Before touching code, read the conventions (contract limits, the checklist for adding a container,
+commit and release boundaries) in [contributing](./贡献指南.en.md) (Chinese original:
+[贡献指南.md](./贡献指南.md)).
+
 `dev/`, `docs/` and `site/` are not published; `files` ships only `dist`, `styles`, the READMEs,
 `对接契约.md`, `对接契约.en.md` and `LICENSE`.
 
@@ -256,7 +260,7 @@ styles/             plain CSS slices
 
 The main entry exports no editor code at all. Full signatures, diagnostic codes and CSS variables live
 in [the integration contract](./对接契约.en.md) (Chinese original: [对接契约.md](./对接契约.md)); version
-history is in [update.md](./update.md) (Chinese).
+history is in [CHANGELOG.md](./CHANGELOG.md) (Chinese).
 
 ## Compatibility
 

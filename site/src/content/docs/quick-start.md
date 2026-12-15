@@ -3,19 +3,19 @@
 渲染一段带容器的 Markdown 需要三步：安装、引入样式、给外层容器加 `prose-site`。
 
 <Callout type="note" title="版本与环境">
-  本页对 `0.6.0`。peer 依赖 `react` / `react-dom` 为 `>=19`，`engines.node` 为 `>=20`（只约束构建与发布，运行时不检查）。
+  本页对 `0.6.1`。peer 依赖 `react` / `react-dom` 为 `>=19`，`@heikeson/starui` 为 `>=0.16.0`，`engines.node` 为 `>=20`（只约束构建与发布，运行时不检查）。
   包是 ESM-only：`exports` 只提供 `import` 条件，没有 CJS 入口。
 </Callout>
 
 ## 安装
 
 <Tabs>
-  <Tab value="npm">npm install @heikeson/md-engine</Tab>
-  <Tab value="pnpm">pnpm add @heikeson/md-engine</Tab>
-  <Tab value="yarn">yarn add @heikeson/md-engine</Tab>
+  <Tab value="npm">npm install @heikeson/md-engine @heikeson/starui</Tab>
+  <Tab value="pnpm">pnpm add @heikeson/md-engine @heikeson/starui</Tab>
+  <Tab value="yarn">yarn add @heikeson/md-engine @heikeson/starui</Tab>
 </Tabs>
 
-样式是原生 CSS（`dist/styles.css`），不含 `@apply`，不需要 Tailwind，也不需要 PostCSS 配置。
+`@heikeson/starui` 提供组件令牌与预编译样式，是必需 peer，需要和引擎一起安装。样式本身是原生 CSS（`dist/styles.css`），不含 `@apply`，不需要 Tailwind，也不需要 PostCSS 配置。
 
 ## 渲染第一段内容
 
@@ -81,7 +81,7 @@ const tidy = normalizeMarkdown(md);  // 只在需要统一排版时调用
 ## 下一步
 
 <Tabs>
+  <Tab value="外部项目">看 **外部接入指南**：入口、样式、SSR 边界、主题、编辑器与本地未发布版本。</Tab>
   <Tab value="写容器">看 **容器语法**：11 个容器（另含通用 `div`）的属性、子项与书写约束。</Tab>
   <Tab value="做后台">看 **编辑器与图表**：`MarkdownEditor` 的参数、快捷键与滚动同步。</Tab>
-  <Tab value="改配色">看 **样式与令牌**：9 个 `--lkes-*` 令牌与覆盖方式。</Tab>
 </Tabs>

@@ -15,7 +15,7 @@
 `site:build` 是三条命令串联：
 
 1. `vite build --config site/vite.config.ts`：`root` 指向 `site/`，产物进 `site/dist`；`cssCodeSplit: false` 让整站共用一份 CSS；Playground 里的编辑器用 `lazy()` 拆成独立 chunk。
-2. `vite build ... --ssr src/entry-server.tsx --outDir .ssr`：产出 `site/.ssr/entry-server.js`。`ssr.noExternal: [/.*/]` 把引擎源码一起打进 bundle，Node 不需要直接加载 `.ts`。
+2. `vite build ... --ssr src/entry-server.tsx --outDir .ssr`：产出 `site/.ssr/entry-server.js`。`ssr.noExternal: []` 让依赖由 Node 直接加载；alias 指向的仓库源码仍由 Vite 打包，避免 SSR 与客户端各带一份 React。
 3. `node site/scripts/prerender.mjs`：以 `dist/index.html` 为模板，按 `PAGES` 逐路由 `renderToString`，写 `dist/<route>/index.html`，再生成 `dist/404.html` 与 `dist/sitemap.xml`。
 
 预渲染另外做三件事：
@@ -29,7 +29,7 @@
 没有路由库，`src/router.tsx` 只做 history API + `popstate`：
 
 - 默认语言中文，路径无前缀；英文一律 `/en`。`splitLocale()` 拆前缀，`usePath()` 返回去前缀的逻辑路径，`Link` 渲染时补回前缀，所以页面代码里写 `/docs/syntax` 即可。
-- 可预渲染路径（`entry-server.tsx` 的 `PAGES`）：`/`、`/docs` + 4 篇中文文档、`/playground`；`/en`、`/en/docs` + 4 篇英文文档、`/en/playground`；`/404` 只生成一份，固定中文。
+- 可预渲染路径（`entry-server.tsx` 的 `PAGES`）：`/`、`/docs` + 5 篇中文文档、`/playground`；`/en`、`/en/docs` + 5 篇英文文档、`/en/playground`；`/404` 只生成一份，固定中文。
 - `Link` 只拦截站内左键点击；修饰键、`target="_blank"`、外链交给浏览器。
 - 客户端导航时更新 `document.title` 与 `<html lang>`；首屏值来自预渲染写好的静态 HTML。
 
@@ -40,7 +40,7 @@
 | 文件 | 职责 |
 |---|---|
 | `src/content/docs.ts` | 文档清单：`slug` / `title` / `summary` / `group` + 正文（`?raw` 导入）。中英文分桶，分组用语言无关 key（`start` / `syntax` / `advanced`），显示名在 `GROUP_TITLE` |
-| `src/content/docs/*.md` | 中文正文 4 篇 |
+| `src/content/docs/*.md` | 中文正文 5 篇 |
 | `src/content/docs/en/*.md` | 英文正文，slug 与中文一一对应 |
 | `src/content/home-data.ts` | 首页文案与演示用 Markdown 片段 |
 | `src/lib/toc.ts` | 从原文扫 2–3 级标题生成右侧目录；id 规则照抄 github-slugger，且跳过围栏代码块 |
@@ -107,6 +107,7 @@ site/
 - 顶部状态取 `roundtrip(value) === value`，实时显示往返是否一致。
 - 「分享链接」把全文 UTF-8 → base64 写进当前路径的 `?s=`，路径取 `window.location.pathname`，所以 `/en/playground` 的分享链接不会指回中文站。
 - 切换三档视图靠给 `MarkdownEditor` 换 `key`——`view` 只在挂载时读一次。
+- 材质下拉与令牌开关只包住预览区：StarUI 内置包按 `tone` 自动切换作用域明暗，内联 `--star-*` 覆盖压过材质包令牌，组件、编辑器外壳与 Mermaid 图表同步变化。
 
 ## 部署
 

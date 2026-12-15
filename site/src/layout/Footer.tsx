@@ -6,6 +6,7 @@
  *   链接标签走站点文案字典，随路由语言切换。
  * @created 2026-11-02 00:08
  * @updated 2026-11-02 19:32 文案走字典
+ * @updated 2026-12-15 18:03 文档列加入外部接入指南
  */
 
 import type { ReactElement } from "react";
@@ -35,6 +36,7 @@ export function Footer(): ReactElement {
       title: messages.footerDocs,
       links: [
         { label: messages.footerQuickStart, href: "/docs/quick-start" },
+        { label: messages.footerIntegration, href: "/docs/integration" },
         { label: messages.footerSyntax, href: "/docs/syntax" },
         { label: messages.footerEditor, href: "/docs/editor" },
         { label: messages.footerStyling, href: "/docs/styling" },

@@ -4,6 +4,7 @@
 #   package-lock.json 入库，锁定依赖版本保证构建可复现。
 # @created 2026-10-24 19:57
 # @updated 2026-10-25 11:40
+# @updated 2026-12-15 18:35 根目录 docs 改为 /docs/ 锚定，避免误忽略 site/src/content/docs 下的站点文档
 
 # —— 依赖 ——
 node_modules/
@@ -37,4 +38,4 @@ Thumbs.db
 site/dist/
 site/.ssr/
 
-docs/
+/docs/

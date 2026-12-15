@@ -5,6 +5,7 @@
  *   语言只由路由决定：URL 可分享、可索引、预渲染时已知，不存在首屏语言闪烁。
  * @created 2026-11-02 19:32
  * @updated 2026-11-05 23:52 首页文案改为陈述实现，去掉「Markdown 语法的一部分」与入口数量等夸大说法
+ * @updated 2026-12-15 17:52 补齐 Playground 材质与令牌演示文案
  */
 
 /** 站点支持的语言 */
@@ -90,6 +91,7 @@ export interface SiteMessages {
   footerResources: string;
   footerConventions: string;
   footerQuickStart: string;
+  footerIntegration: string;
   footerSyntax: string;
   footerEditor: string;
   footerStyling: string;
@@ -158,6 +160,11 @@ export interface SiteMessages {
   pgBadLink: string;
   pgSharedNotice: string;
   pgCopyFail: string;
+  pgMaterial: string;
+  pgPickMaterial: string;
+  pgMaterialHint: string;
+  pgTokenOverride: string;
+  pgTokenRestore: string;
 }
 
 /** 中文文案 */
@@ -176,6 +183,7 @@ const zh: SiteMessages = {
   footerResources: "资源",
   footerConventions: "约定",
   footerQuickStart: "快速开始",
+  footerIntegration: "外部接入指南",
   footerSyntax: "容器语法",
   footerEditor: "编辑器与图表",
   footerStyling: "样式与令牌",
@@ -241,6 +249,11 @@ const zh: SiteMessages = {
   pgBadLink: "链接内容无法解析，已载入默认样例",
   pgSharedNotice: "链接已复制，包含当前全文",
   pgCopyFail: "复制失败，地址栏已更新",
+  pgMaterial: "材质",
+  pgPickMaterial: "选择材质包",
+  pgMaterialHint: "仅暗色材质自动进入暗色作用域，仅亮色材质自动进入亮色作用域。",
+  pgTokenOverride: "覆盖令牌",
+  pgTokenRestore: "恢复令牌",
 };
 
 /** 英文文案 */
@@ -259,6 +272,7 @@ const en: SiteMessages = {
   footerResources: "Resources",
   footerConventions: "Conventions",
   footerQuickStart: "Quick start",
+  footerIntegration: "Integration guide",
   footerSyntax: "Container syntax",
   footerEditor: "Editor and diagrams",
   footerStyling: "Styles and tokens",
@@ -325,6 +339,11 @@ const en: SiteMessages = {
   pgBadLink: "The shared link could not be decoded; the default sample was loaded",
   pgSharedNotice: "Link copied, including the current content",
   pgCopyFail: "Copy failed; the address bar has been updated",
+  pgMaterial: "Material",
+  pgPickMaterial: "Choose a material pack",
+  pgMaterialHint: "Dark-only packs switch their scope to dark; light-only packs switch it to light.",
+  pgTokenOverride: "Override tokens",
+  pgTokenRestore: "Restore tokens",
 };
 
 /** 文案字典 */

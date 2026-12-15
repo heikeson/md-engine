@@ -8,16 +8,19 @@
  *   显示名由 `GROUP_TITLE` 提供。这样新增一种语言只需加一个桶，不必再动类型。
  * @created 2026-11-01 23:40
  * @updated 2026-11-02 20:18 按语言分桶，分组改为 key + 显示名表，新增英文文档
+ * @updated 2026-12-15 18:03 新增中英外部接入指南，进入 start 分组与预渲染路由
  */
 
 import type { SiteLocale } from "../i18n";
 
 import editorRaw from "./docs/editor.md?raw";
+import integrationRaw from "./docs/integration.md?raw";
 import quickStartRaw from "./docs/quick-start.md?raw";
 import stylingRaw from "./docs/styling.md?raw";
 import syntaxRaw from "./docs/syntax.md?raw";
 
 import editorEn from "./docs/en/editor.md?raw";
+import integrationEn from "./docs/en/integration.md?raw";
 import quickStartEn from "./docs/en/quick-start.md?raw";
 import stylingEn from "./docs/en/styling.md?raw";
 import syntaxEn from "./docs/en/syntax.md?raw";
@@ -46,6 +49,13 @@ const ZH_DOCS: readonly DocEntry[] = [
     body: quickStartRaw,
   },
   {
+    slug: "integration",
+    title: "外部接入指南",
+    summary: "入口、样式、SSR 边界、主题、编辑器与本地安装",
+    group: "start",
+    body: integrationRaw,
+  },
+  {
     slug: "syntax",
     title: "容器语法",
     summary: "11 种容器与书写约束",
@@ -62,7 +72,7 @@ const ZH_DOCS: readonly DocEntry[] = [
   {
     slug: "styling",
     title: "样式与令牌",
-    summary: "9 个 --lkes-* 令牌与亮暗两套值",
+    summary: "StarUI --star-* 令牌、亮暗切换与材质包",
     group: "advanced",
     body: stylingRaw,
   },
@@ -76,6 +86,13 @@ const EN_DOCS: readonly DocEntry[] = [
     summary: "Install, import styles, render the first block",
     group: "start",
     body: quickStartEn,
+  },
+  {
+    slug: "integration",
+    title: "Integration guide",
+    summary: "Entries, styles, SSR boundaries, themes, editor and local installs",
+    group: "start",
+    body: integrationEn,
   },
   {
     slug: "syntax",
@@ -94,7 +111,7 @@ const EN_DOCS: readonly DocEntry[] = [
   {
     slug: "styling",
     title: "Styles and tokens",
-    summary: "Nine --lkes-* tokens with light and dark values",
+    summary: "StarUI --star-* tokens, light/dark switching and material packs",
     group: "advanced",
     body: stylingEn,
   },

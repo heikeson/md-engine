@@ -4,10 +4,11 @@
  *   不写「五分钟」「零成本」这类承诺，也不做对仗句——页面上每一句都能被代码验证。
  * @created 2026-11-02 00:24
  * @updated 2026-11-05 23:52 MDX 对照样例改为陈述示例本身；入口备注去掉「必选」
+ * @updated 2026-12-15 17:52 安装命令补齐 StarUI peer；入口清单补齐样式分片
  */
 
 /** 安装命令 */
-export const INSTALL = "npm i @heikeson/md-engine";
+export const INSTALL = "npm i @heikeson/md-engine @heikeson/starui";
 
 /** Hero 里源码那一栏的内容 */
 export const HERO_MD = [
@@ -16,8 +17,8 @@ export const HERO_MD = [
   "</Callout>",
   "",
   "<Tabs>",
-  '  <Tab value="npm">npm i @heikeson/md-engine</Tab>',
-  '  <Tab value="pnpm">pnpm add @heikeson/md-engine</Tab>',
+  '  <Tab value="npm">npm i @heikeson/md-engine @heikeson/starui</Tab>',
+  '  <Tab value="pnpm">pnpm add @heikeson/md-engine @heikeson/starui</Tab>',
   "</Tabs>",
 ].join("\n");
 
@@ -51,13 +52,14 @@ export const PACK_MD = [
   "</Files>",
 ].join("\n");
 
-/** 五个入口 */
+/** 入口清单（顺序与 package.json exports 一致） */
 export const ENTRIES = [
   { path: ".", desc: "解析、渲染、序列化、格式化", note: "阅读页" },
   { path: "./editor", desc: "MarkdownEditor，含 CodeMirror 与滚动同步", note: "后台写作" },
   { path: "./components", desc: "组件映射表，做单组件覆盖时取", note: "自定义" },
   { path: "./mermaid", desc: "交互式图表：缩放、源码切换、导出", note: "需要图表" },
   { path: "./styles.css", desc: "打包好的原生 CSS，引入一次就够", note: "样式" },
+  { path: "./styles/*", desc: "按组件拆分的样式分片", note: "按需引入" },
 ] as const;
 
 /** MDX 写法 */
@@ -89,8 +91,8 @@ export const HERO_MD_EN = [
   "</Callout>",
   "",
   "<Tabs>",
-  '  <Tab value="npm">npm i @heikeson/md-engine</Tab>',
-  '  <Tab value="pnpm">pnpm add @heikeson/md-engine</Tab>',
+  '  <Tab value="npm">npm i @heikeson/md-engine @heikeson/starui</Tab>',
+  '  <Tab value="pnpm">pnpm add @heikeson/md-engine @heikeson/starui</Tab>',
   "</Tabs>",
 ].join("\n");
 
@@ -138,4 +140,5 @@ export const ENTRIES_EN = [
   { path: "./components", desc: "Component map, for single-component overrides", note: "Custom UI" },
   { path: "./mermaid", desc: "Interactive diagrams: zoom, source view, export", note: "With diagrams" },
   { path: "./styles.css", desc: "Prebuilt plain CSS, import once", note: "Styles" },
+  { path: "./styles/*", desc: "Per-component CSS slices", note: "On demand" },
 ] as const;

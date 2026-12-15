@@ -5,6 +5,8 @@
  *   状态徽标带一枚指示点：绿=往返一致，琥珀=有差异，颜色不再是唯一信号（点旁边还有文字）。
  * @created 2026-11-02 01:34
  * @updated 2026-11-28 10:42 顶栏高度走 --header-h；分段控件与状态点；骨架加扫光
+ * @updated 2026-12-15 17:52 材质选择、令牌开关与主题作用域样式
+ * @updated 2026-12-15 18:08 窄屏工具条去掉分隔线并压缩间距
  */
 
 .playground {
@@ -69,6 +71,38 @@
 .pg-select:hover {
   border-color: var(--fg-soft);
   background: var(--bg-soft);
+}
+
+/* 材质与令牌控制：跟样例选择同一行，窄屏随工具条整体折行 */
+.pg-material-group {
+  flex-wrap: wrap;
+}
+
+.pg-material-select {
+  max-width: 150px;
+}
+
+.pg-token-toggle {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--fg-soft);
+  font-size: 12px;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.pg-token-toggle:hover {
+  border-color: var(--fg-soft);
+  color: var(--fg);
+}
+
+.pg-token-toggle.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 /* 分段控件：选中格浮起一层，靠底色与 1px 阴影区分，不用边框 */
@@ -162,6 +196,14 @@
   background: var(--bg);
 }
 
+/* 材质作用域：底色与文字改读 StarUI 令牌，外层站点外壳不受影响 */
+.pg-theme-scope {
+  min-height: 0;
+  isolation: isolate;
+  background: var(--star-bg);
+  color: var(--star-fg);
+}
+
 .pg-editor {
   height: 100%;
   min-height: 0;
@@ -234,6 +276,30 @@
 @media (prefers-reduced-motion: reduce) {
   .pg-skeleton-line {
     animation: none;
+  }
+}
+
+/* ---- 窄屏工具条 ---- */
+@media (max-width: 720px) {
+  .pg-bar {
+    gap: 8px 12px;
+  }
+
+  .pg-group + .pg-group:not(.pg-actions) {
+    padding-left: 0;
+  }
+
+  .pg-group + .pg-group:not(.pg-actions)::before {
+    display: none;
+  }
+
+  .pg-material-select {
+    max-width: 118px;
+  }
+
+  .pg-actions {
+    width: 100%;
+    margin-left: 0;
   }
 }
 

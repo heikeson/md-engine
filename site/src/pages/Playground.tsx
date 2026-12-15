@@ -5,6 +5,7 @@
  *   分享链接把全文压进 `?s=`，可用于贴复现。
  * @created 2026-11-02 00:38
  * @updated 2026-11-09 11:40 预览按需加载图表入口，分屏内可切换 Mermaid 源码 / 图表视图
+ * @updated 2026-12-15 17:52 接入 StarUI 材质切换与 --star-* 令牌覆盖，补充图表演示样例
  */
 
 import {
@@ -14,9 +15,17 @@ import {
   useMemo,
   useState,
   type ComponentType,
+  type CSSProperties,
   type ReactElement,
 } from "react";
 import { roundtrip, type RenderConfig } from "@heikeson/md-engine";
+import {
+  BUILTIN_STYLE_PACKS,
+  StylePackProvider,
+  ThemeProvider,
+  type StarColorTokens,
+  type StarSurface,
+} from "@heikeson/starui/theme-provider";
 import { CopyButton } from "../components/CodeBlock";
 import { messagesOf } from "../i18n";
 import { useLocalePath } from "../router";
@@ -47,6 +56,35 @@ const SAMPLES = [
       '<Step title="写内容">纯 Markdown。</Step>',
       '<Step title="存内容">逐字不变。</Step>',
       "</Steps>",
+      "",
+    ].join("\n"),
+  },
+  {
+    id: "material",
+    name: "材质与令牌",
+    body: [
+      "# 材质与令牌",
+      "",
+      '<Callout type="tip" title="宿主令牌">',
+      "切换上方材质与令牌覆盖，下面的组件、编辑器外壳和图表会一起变化。",
+      "</Callout>",
+      "",
+      "<Tabs>",
+      '<Tab value="组件">Callout、Tabs、Columns 都读取 `--star-*`。</Tab>',
+      '<Tab value="图表">Mermaid 工具栏与序列色来自 `--star-chart-*`。</Tab>',
+      "</Tabs>",
+      "",
+      "<Columns>",
+      '<Column width="1">左列：引擎组件。</Column>',
+      '<Column width="1">右列：同一套令牌。</Column>',
+      "</Columns>",
+      "",
+      '<Mermaid title="令牌继承" height="260">',
+      "graph LR",
+      "  A[StarUI 令牌] --> B[引擎组件]",
+      "  A --> C[Mermaid 图表]",
+      "  A --> D[编辑器外壳]",
+      "</Mermaid>",
       "",
     ].join("\n"),
   },
@@ -133,6 +171,35 @@ const SAMPLES_EN = [
     ].join("\n"),
   },
   {
+    id: "material",
+    name: "Materials and tokens",
+    body: [
+      "# Materials and tokens",
+      "",
+      '<Callout type="tip" title="Host tokens">',
+      "Switch the material or token override above: components, the editor shell and the diagram all follow.",
+      "</Callout>",
+      "",
+      "<Tabs>",
+      '<Tab value="Components">Callout, Tabs and Columns read `--star-*`.</Tab>',
+      '<Tab value="Diagram">The Mermaid toolbar and series colours come from `--star-chart-*`.</Tab>',
+      "</Tabs>",
+      "",
+      "<Columns>",
+      '<Column width="1">Left: engine components.</Column>',
+      '<Column width="1">Right: the same tokens.</Column>',
+      "</Columns>",
+      "",
+      '<Mermaid title="Token inheritance" height="260">',
+      "graph LR",
+      "  A[StarUI tokens] --> B[Engine components]",
+      "  A --> C[Mermaid diagram]",
+      "  A --> D[Editor shell]",
+      "</Mermaid>",
+      "",
+    ].join("\n"),
+  },
+  {
     id: "docs",
     name: "Documentation snippet",
     body: [
@@ -190,6 +257,57 @@ const SAMPLES_EN = [
   },
 ] as const;
 
+/** 材质选项：复用 StarUI 内置包，tone 决定是否需要强制明暗 */
+const MATERIALS = BUILTIN_STYLE_PACKS.map((pack) => ({
+  id: pack.id as StarSurface,
+  label: pack.labelEn ?? pack.label,
+  tone: pack.tone ?? "both",
+}));
+
+/** 强制明暗时补齐基础令牌：避免亮色材质继承暗色站点外壳的底色与文字色 */
+const LIGHT_SCOPE_TOKENS: StarColorTokens = {
+  bg: "#ffffff",
+  surface: "#ffffff",
+  "surface-2": "#f4f4f5",
+  "surface-3": "#f0f0f3",
+  fg: "#141417",
+  "fg-2": "#4c4c55",
+  "fg-3": "#85858e",
+  border: "#e6e6ea",
+  "border-strong": "#d3d3da",
+};
+
+/** 与 LIGHT_SCOPE_TOKENS 对应的暗色基础令牌 */
+const DARK_SCOPE_TOKENS: StarColorTokens = {
+  bg: "#0a0b0c",
+  surface: "#121416",
+  "surface-2": "#17191c",
+  "surface-3": "#1d2124",
+  fg: "#ededf0",
+  "fg-2": "#a8a8b2",
+  "fg-3": "#7a7a84",
+  border: "#232629",
+  "border-strong": "#35393f",
+};
+
+/** 令牌覆盖演示值：亮暗各一套，只作用在预览作用域 */
+const TOKEN_OVERRIDES: Readonly<{ light: StarColorTokens; dark: StarColorTokens }> = {
+  light: {
+    primary: "#c2410c",
+    "primary-hover": "#9a3412",
+    "primary-soft": "#ffedd5",
+    ring: "rgb(194 65 12 / 0.35)",
+    "surface-2": "#fff7ed",
+  },
+  dark: {
+    primary: "#fbbf24",
+    "primary-hover": "#fcd34d",
+    "primary-soft": "#3b2f12",
+    ring: "rgb(251 191 36 / 0.35)",
+    "surface-2": "#1c1917",
+  },
+};
+
 /** 视图 */
 type View = "split" | "source" | "preview";
 
@@ -229,6 +347,42 @@ export function Playground(): ReactElement {
   const [notice, setNotice] = useState("");
   /** 预览用组件覆写：图表入口按需加载，加载前由引擎渲染源码骨架 */
   const [chartComponents, setChartComponents] = useState<RenderConfig["components"]>();
+  /** StarUI 材质与令牌覆盖：只影响预览作用域，不改站点外壳 */
+  const [surface, setSurface] = useState<StarSurface>("plain");
+  const [tokenOverride, setTokenOverride] = useState(false);
+  /** 站点当前明暗：为同时支持亮暗的材质挑选对应覆盖值 */
+  const [siteDark, setSiteDark] = useState(false);
+  /** 明暗专属材质需要强制作用域，避免把 only-dark / only-light 放到相反模式里 */
+  const currentMaterial = MATERIALS.find((item) => item.id === surface) ?? MATERIALS[0];
+  const forcedScheme =
+    currentMaterial.tone === "dark"
+      ? "dark"
+      : currentMaterial.tone === "light"
+        ? "light"
+        : undefined;
+  /** 强制明暗时补基础色；开启覆盖时再叠上演示色 */
+  const lightTokens =
+    forcedScheme === "light" || tokenOverride
+      ? { ...LIGHT_SCOPE_TOKENS, ...(tokenOverride ? TOKEN_OVERRIDES.light : {}) }
+      : undefined;
+  const darkTokens =
+    forcedScheme === "dark" || tokenOverride
+      ? { ...DARK_SCOPE_TOKENS, ...(tokenOverride ? TOKEN_OVERRIDES.dark : {}) }
+      : undefined;
+  /** 材质包令牌会压过 ThemeProvider 传值，覆盖开关用内联变量确保可见 */
+  const overrideTokens =
+    (forcedScheme ?? (siteDark ? "dark" : "light")) === "dark"
+      ? TOKEN_OVERRIDES.dark
+      : TOKEN_OVERRIDES.light;
+  const overrideStyle = tokenOverride
+    ? ({
+        "--star-primary": overrideTokens.primary,
+        "--star-primary-hover": overrideTokens["primary-hover"],
+        "--star-primary-soft": overrideTokens["primary-soft"],
+        "--star-ring": overrideTokens.ring,
+        "--star-surface-2": overrideTokens["surface-2"],
+      } as CSSProperties)
+    : undefined;
 
   // 放在客户端：图表入口不进首屏 chunk；未装 mermaid / dompurify 时保持骨架
   useEffect(() => {
@@ -260,6 +414,15 @@ export function Playground(): ReactElement {
       }
     }
     setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = (): void => setSiteDark(root.classList.contains("dark"));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
   }, []);
 
   const intact = useMemo(() => {
@@ -314,6 +477,32 @@ export function Playground(): ReactElement {
           </select>
         </div>
 
+        <div className="pg-group pg-material-group">
+          <span className="pg-label">{messages.pgMaterial}</span>
+          <select
+            className="pg-select pg-material-select"
+            value={surface}
+            onChange={(event) => setSurface(event.target.value as StarSurface)}
+            aria-label={messages.pgPickMaterial}
+            title={messages.pgMaterialHint}
+          >
+            {MATERIALS.map((material) => (
+              <option key={material.id} value={material.id}>
+                {material.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className={`pg-token-toggle${tokenOverride ? " is-active" : ""}`}
+            aria-pressed={tokenOverride}
+            title={messages.pgMaterialHint}
+            onClick={() => setTokenOverride((current) => !current)}
+          >
+            {tokenOverride ? messages.pgTokenRestore : messages.pgTokenOverride}
+          </button>
+        </div>
+
         <div className="pg-group pg-views" role="group" aria-label={messages.pgViews}>
           {(["split", "source", "preview"] as const).map((item) => (
             <button
@@ -344,37 +533,46 @@ export function Playground(): ReactElement {
 
       {notice ? <div className="pg-notice">{notice}</div> : null}
 
-      <div className="pg-stage">
-        {mounted ? (
-          <div className="pg-editor">
-            <Suspense fallback={<div className="pg-loading">{messages.pgLoading}</div>}>
-              <MarkdownEditor
-                key={view}
-                value={value}
-                onChange={setValue}
-                view={view}
-                config={{
-                  placeholder: messages.pgPlaceholder,
-                  rendererConfig: { components: chartComponents },
-                }}
-              />
-            </Suspense>
-          </div>
-        ) : (
-          <div className="pg-skeleton">
-            <div className="pg-skeleton-pane">
-              <span className="pg-skeleton-line" />
-              <span className="pg-skeleton-line short" />
-              <span className="pg-skeleton-line" />
+      <StylePackProvider packs={BUILTIN_STYLE_PACKS} inject={surface}>
+        <ThemeProvider
+          className="pg-stage pg-theme-scope"
+          surface={surface}
+          colorScheme={forcedScheme}
+          tokens={lightTokens}
+          darkTokens={darkTokens}
+          style={overrideStyle}
+        >
+          {mounted ? (
+            <div className="pg-editor">
+              <Suspense fallback={<div className="pg-loading">{messages.pgLoading}</div>}>
+                <MarkdownEditor
+                  key={view}
+                  value={value}
+                  onChange={setValue}
+                  view={view}
+                  config={{
+                    placeholder: messages.pgPlaceholder,
+                    rendererConfig: { components: chartComponents },
+                  }}
+                />
+              </Suspense>
             </div>
-            <div className="pg-skeleton-pane">
-              <span className="pg-skeleton-line" />
-              <span className="pg-skeleton-line short" />
+          ) : (
+            <div className="pg-skeleton">
+              <div className="pg-skeleton-pane">
+                <span className="pg-skeleton-line" />
+                <span className="pg-skeleton-line short" />
+                <span className="pg-skeleton-line" />
+              </div>
+              <div className="pg-skeleton-pane">
+                <span className="pg-skeleton-line" />
+                <span className="pg-skeleton-line short" />
+              </div>
+              <p className="pg-skeleton-hint">{messages.pgSkeletonHint}</p>
             </div>
-            <p className="pg-skeleton-hint">{messages.pgSkeletonHint}</p>
-          </div>
-        )}
-      </div>
+          )}
+        </ThemeProvider>
+      </StylePackProvider>
     </main>
   );
 }

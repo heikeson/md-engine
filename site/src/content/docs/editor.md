@@ -118,14 +118,14 @@ const components = { ...mdxComponents, ...mermaidComponents };
 
 ## 图表配色
 
-图表不读宿主的 CSS 变量，只认自己的一套：
+图表配色默认派生自 StarUI 的 `--star-*` 令牌（随材质包与明暗切换），也可以用 `--star-chart-*` 单独覆盖：
 
 | 来源 | 变量 / 接口 |
 |---|---|
-| 包内 CSS | `--lkes-chart-bg` / `-fg` / `-node` / `-node-border` / `-line` / `-series-1` … `-series-6` |
+| 包内 CSS | `--star-chart-bg` / `-fg` / `-node` / `-node-border` / `-line` / `-series-1` … `-series-6` |
 | JS 配置 | `configureChartTheme({ light, dark })` |
 
-优先级是「JS 配置 → `--lkes-chart-*` → 内置默认」：调过 `configureChartTheme` 之后，改 CSS 变量不再影响图表。传入的字段与 `ChartTokens` 一致，是 `bg` / `fg` / `node` / `nodeBorder` / `line` / `series` / `fontFamily`，未给的字段沿用默认：
+优先级是「JS 配置 → `--star-chart-*`（默认值派生自 `--star-*`）→ 内置默认」：调过 `configureChartTheme` 之后，改 CSS 变量不再影响图表。传入的字段与 `ChartTokens` 一致，是 `bg` / `fg` / `node` / `nodeBorder` / `line` / `series` / `fontFamily`，未给的字段沿用默认：
 
 ```ts
 import { configureChartTheme } from "@heikeson/md-engine/mermaid";

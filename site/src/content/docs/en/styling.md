@@ -1,32 +1,79 @@
 # Styles and tokens
 
-`@heikeson/md-engine/styles.css` is `styles/index.css` bundled into one file, and all of it is plain CSS: no `@apply`, no host theme, no Tailwind. Colours go through exactly nine `--lkes-*` tokens.
+`@heikeson/md-engine/styles.css` is `styles/index.css` bundled into one file, and all of it is plain CSS: no `@apply`, no Tailwind. Component UI is built on `@heikeson/starui`; its precompiled `styles.standalone.css` is bundled, so hosts do not need Tailwind. Colors, radii, fonts and shadows **use StarUI's `--star-*` tokens directly** — there is no `--lkes-*` namespace or token mapping any more.
 
-## Nine tokens
+## StarUI tokens
 
-| Token | Purpose | Light | Dark |
-|---|---|---|---|
-| `--lkes-bg` | Surface | `#ffffff` | `#0f1419` |
-| `--lkes-fg` | Primary text | `#1f2937` | `#e8eef2` |
-| `--lkes-muted` | Secondary text | `#6b7280` | `#9aa8b0` |
-| `--lkes-fill` | Subtle surface | `#f3f4f6` | `#1a222a` |
-| `--lkes-border` | Border | `#e5e7eb` | `#232c34` |
-| `--lkes-accent` | Accent | `#0f766e` | `#19d3c5` |
-| `--lkes-ring` | Focus ring | `#0f766e` | `#19d3c5` |
-| `--lkes-radius` | Corner radius | `0.5rem` | `0.5rem` |
-| `--lkes-overlay` | Overlay | `rgb(0 0 0 / 0.8)` | `rgb(0 0 0 / 0.85)` |
+Token defaults come from StarUI: light on `:root`, dark on `.dark` and `[data-theme="dark"]` ancestor scopes. Tokens commonly read by engine components:
 
-Component styles use `var(--lkes-*)` with inline fallbacks (`var(--lkes-border, #e5e7eb)`), so an undefined token still yields a usable look.
+| Group | Tokens | Purpose |
+|---|---|---|
+| Surfaces | `--star-bg` / `--star-surface` / `--star-surface-2` / `--star-surface-3` | Page background, card surface, tinted fills (table head / code / row hover) |
+| Text | `--star-fg` / `--star-fg-2` / `--star-fg-3` | Body text, secondary text, muted text |
+| Borders & emphasis | `--star-border` / `--star-border-strong` / `--star-primary` / `--star-primary-hover` / `--star-primary-fg` / `--star-primary-soft` / `--star-ring` | Lines, emphasis (active underline / expander / card hover), focus ring |
+| Semantic | `--star-danger` / `--star-success` / `--star-warning` / `--star-info` (plus each `-soft` / `-hover` / `-fg` / `-ring`) | Callout tones, Timeline markers, chart series |
+| Shape & type | `--star-radius-xs/sm/md/lg` / `--star-overlay` / `--star-font-sans` / `--star-font-mono` / `--star-shadow-*` | Corners, scrim, font stacks, shadows |
 
-## Why two sets of literals
-
-If a token is written as `--lkes-bg: var(--background, #fff)`, the `var()` is substituted at the declaration site (`:root`) and frozen there. Changing `--background` on `.dark` afterwards does not recompute it, so dark mode never kicks in.
-
-`tokens.css` therefore ships both palettes as literals: light on `:root`, dark under `.dark` and `[data-theme="dark"]` ancestor scopes. Components resolve `var(--lkes-*)` on the element, so adding `.dark` to an ancestor switches Callout, Tabs, Steps, Cards, Accordion, Files, TypeTable, Image and the editor at once.
+Components resolve `var(--star-*)` on the element, so adding `.dark` or `[data-theme="dark"]` to an ancestor switches Callout, Tabs, Steps, Cards, Accordion, Files, TypeTable, Image and the editor at once.
 
 <Callout type="tip" title="The host does one thing">
-  Add `dark` (or `data-theme="dark"`) to `<html>` or any ancestor. No configuration, no extra dark stylesheet.
+  Add `dark` (or `data-theme="dark"`) to `<html>` or any ancestor. StarUI's dark tokens take over — no configuration, no extra dark stylesheet.
 </Callout>
+
+## Material packs (StarUI)
+
+The engine's renderer and editor register the `plain` material by default (root node emits `data-star-surface="plain"`), so no configuration is needed. Additional materials are registered by the host through StarUI: mount packs with `StylePackProvider` and pick one via `ThemeProvider surface="..."`. The engine detects the outer material context and follows it automatically — **no extra engine config is required**.
+
+```tsx
+import { ThemeProvider } from "@heikeson/starui";
+import { StylePackProvider } from "@heikeson/starui/theme-provider";
+import { plainStylePack } from "@heikeson/starui/style-packs/plain";
+import { sketchStylePack } from "@heikeson/starui/style-packs/sketch";
+
+<StylePackProvider packs={[plainStylePack, sketchStylePack]}>
+  <ThemeProvider surface="sketch">
+    <MarkdownRenderer content={content} className="prose-site" />
+  </ThemeProvider>
+</StylePackProvider>;
+```
+
+<Callout type="warning" title="Some materials only support light or dark">
+  A pack's `tone` declares which color scheme it supports: **`tech` and `macos` are dark-only**; **`vintage`, `geometric`, `comic`, `cel` and `clay` are light-only**. Use dark-only packs under a dark scope (`.dark` ancestor, or `ThemeProvider colorScheme="dark"`), and light-only packs in light mode (never under `.dark`). Using them in the opposite scheme causes low contrast and breaks the intended look.
+</Callout>
+
+| Material | id | Color scheme |
+|---|---|---|
+| Plain | `plain` | light / dark |
+| Hand-drawn Sketch | `sketch` | light / dark |
+| Tech | `tech` | **dark only** |
+| Pixel Art | `pixel` | light / dark |
+| Neo Brutalist | `brutal` | light / dark |
+| Neumorphic | `neumorphic` | light / dark |
+| Organic | `organic` | light / dark |
+| Vintage | `vintage` | **light only** |
+| Geometric Bold | `geometric` | **light only** |
+| Comic | `comic` | **light only** |
+| Cel-shaded | `cel` | **light only** |
+| Claymorphism | `clay` | **light only** |
+| Notion | `notion` | light / dark |
+| Liquid Glass | `liquid-glass` | light / dark |
+| macOS Frosted | `macos` | **dark only** |
+
+Dark-only example (using `colorScheme="dark"` so the material scope enters dark mode):
+
+```tsx
+import { ThemeProvider } from "@heikeson/starui";
+import { StylePackProvider } from "@heikeson/starui/theme-provider";
+import { techStylePack } from "@heikeson/starui/style-packs/tech";
+
+<StylePackProvider packs={[techStylePack]}>
+  <ThemeProvider surface="tech" colorScheme="dark">
+    <MarkdownRenderer content={content} className="prose-site" />
+  </ThemeProvider>
+</StylePackProvider>;
+```
+
+Material packs act on built-in engine components (Callout, Tabs, Accordion, Cards, Files, TypeTable, Image, Timeline, Steps), the Mermaid toolbar and the editor shell through `--star-*` tokens and `data-star-*` hooks. To re-theme, override StarUI's `--star-*` tokens directly (preferably at `:root` or `.dark`).
 
 ## Scope
 
@@ -36,22 +83,22 @@ If a token is written as `--lkes-bg: var(--background, #fff)`, the `var()` is su
 | `mermaid` | `.lkes-mermaid …` | no |
 | `editor` | `.md-editor …` | no |
 
-`MarkdownRenderer` renders `<div className={className}>`, so `className="prose-site"` goes on that element. Without the class the eight components still output their DOM and text, but no border, padding or colour applies.
+`MarkdownRenderer` renders `<div className={className}>`, so `className="prose-site"` goes on that element. Without the class, StarUI's precompiled styles still provide basic fallbacks, but engine layout / spacing and host override hooks (`.callout`, `.card`, `.type-table`, `.lkes-mermaid`, `.md-editor`) do not apply.
 
 ## Overriding
 
-Redeclare the same variables in ordinary CSS (outside `@layer`). The package declares everything inside `@layer lkes.tokens` and `@layer lkes.components`, and unlayered declarations win, so there is no import-order fight.
+Redeclare StarUI's tokens in ordinary CSS (outside `@layer`). Package component rules live in `@layer lkes.components`, and unlayered declarations win, so there is no import-order fight.
 
 ```css
 /* Brand colour */
 :root {
-  --lkes-accent: #4f46e5;
-  --lkes-ring: #4f46e5;
+  --star-primary: #4f46e5;
+  --star-ring: #4f46e5;
 }
 
 .dark {
-  --lkes-accent: #8b8cf0;
-  --lkes-ring: #8b8cf0;
+  --star-primary: #8b8cf0;
+  --star-ring: #8b8cf0;
 }
 ```
 
@@ -62,7 +109,7 @@ Declaring them on the content container scopes the change to that block.
   When a button loses its border, check the host's own element resets before reaching for `!important`.
 </Callout>
 
-`Callout` declares only five hue variables `--lkes-tone` (note blue, tip green, important purple, warning orange, caution red); backgrounds and text colours are derived from the hue with `color-mix(in oklab, …)` mixed towards `--lkes-fg`, so light and dark share one set of values. To recolour one branch, change its `--lkes-tone`, not the nine global tokens.
+`Callout` is built on StarUI Alert: `note` / `info` use the `info` tone, `tip` uses `success`, `important` / `warning` use `warning`, and `caution` / `danger` use `danger` (the fumadocs aliases `warn` / `error` / `success` / `idea` map onto those existing tones). Backgrounds and text are derived from the matching `--star-*` semantic tokens, so light/dark and material packs share one set of rules; to recolour one branch, override `--star-info` / `--star-success` / `--star-warning` / `--star-danger`.
 
 ## Per-component imports
 
@@ -94,13 +141,13 @@ import "@heikeson/md-engine/styles/callout.css";
   </Folder>
 </Files>
 
-- `index.css` only declares the layer order (`@layer lkes.tokens, lkes.components;`) and `@import`s the slices.
-- `tokens.css` must come before the component slices, otherwise their `var()` lookups fall back to the inline values.
+- `index.css` aggregates the slices (`tokens.css` also pulls StarUI's precompiled styles and the static `plain` material).
+- `tokens.css` must come before the component slices, otherwise their `var(--star-*)` lookups fall back to the inline values.
 - `engine.css` is the old path forwarding entry; its whole content is `@import "./index.css";`.
 
-## Mermaid uses its own palette
+## Mermaid palette derives from material tokens
 
-Diagrams use a separate `--lkes-chart-*` set (`bg` / `fg` / `node` / `node-border` / `line` / `series-1` … `series-6`) declared on `.lkes-mermaid`, with the dark set on `.dark .lkes-mermaid`. It reads neither host variables nor `--lkes-*`. To recolour diagrams use `configureChartTheme` — see **Editor and diagrams**.
+Diagrams use a `--star-chart-*` set (`bg` / `fg` / `node` / `node-border` / `line` / `series-1` … `series-6`) declared on `.lkes-mermaid`. Its defaults are derived from StarUI `--star-*`, so diagrams follow material pack switches; you can still override `--star-chart-*` in any scope or use `configureChartTheme` — see **Editor and diagrams**.
 
 ## Three hard constraints
 

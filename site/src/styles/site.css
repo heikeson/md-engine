@@ -10,7 +10,7 @@
 /* 层序必须在任何 @import 之前声明：先出现的层优先级更低。
    site 层放站点对正文的排版覆写（docs.css 的链接/表格），必须低于 lkes.components，
    否则站点规则会压掉包内组件样式；reset 垫在最底 */
-@layer reset, site, lkes.tokens, lkes.components;
+@layer reset, site, lkes.components;
 
 @import "../../../styles/index.css";
 @import "./tokens.css";

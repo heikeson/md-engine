@@ -7,7 +7,7 @@
  * @updated 2026-11-28 10:24 补滚动条/光标/焦点环；按钮与区块层级统一走令牌
  */
 
-/* 元素级重置统一放进 reset 层（层序在 site.css 顶部声明：reset → site → lkes.tokens → lkes.components）。
+/* 元素级重置统一放进 reset 层（层序在 site.css 顶部声明：reset → site → lkes.components）。
    未分层声明的优先级高于任何 @layer，重置若留在层外会盖掉包内组件样式
    （曾表现为 `button{border:0}` 清掉 Tabs 选中态下划线与图表工具栏按钮外观）。
    站点自己的组件类（.btn / .doc-prose …）仍保持未分层，随时可覆盖包内样式 */

@@ -118,14 +118,14 @@ const components = { ...mdxComponents, ...mermaidComponents };
 
 ## Diagram colours
 
-Diagrams read none of the host's CSS variables; they only use their own set:
+Diagram colours are derived from StarUI `--star-*` tokens by default (so they follow material packs and light/dark switches), and can be overridden with `--star-chart-*`:
 
 | Source | Variables / API |
 |---|---|
-| Bundled CSS | `--lkes-chart-bg` / `-fg` / `-node` / `-node-border` / `-line` / `-series-1` … `-series-6` |
+| Bundled CSS | `--star-chart-bg` / `-fg` / `-node` / `-node-border` / `-line` / `-series-1` … `-series-6` |
 | JS config | `configureChartTheme({ light, dark })` |
 
-Resolution order is "JS config → `--lkes-chart-*` → built-in default": once `configureChartTheme` has run, editing the CSS variables no longer affects diagram colours. Fields follow `ChartTokens` — `bg` / `fg` / `node` / `nodeBorder` / `line` / `series` / `fontFamily` — and anything omitted keeps the default:
+Resolution order is "JS config → `--star-chart-*` (defaults derived from `--star-*`) → built-in default": once `configureChartTheme` has run, editing the CSS variables no longer affects diagram colours. Fields follow `ChartTokens` — `bg` / `fg` / `node` / `nodeBorder` / `line` / `series` / `fontFamily` — and anything omitted keeps the default:
 
 ```ts
 import { configureChartTheme } from "@heikeson/md-engine/mermaid";

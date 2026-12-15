@@ -2,9 +2,9 @@
  * @file 站点令牌
  * @description 配色仍收得很窄：中性色承担结构，青色只给链接、选中态与状态点。
  *   新增三组工具变量：字号阶梯（--text-*）、间距阶梯（--space-*）、层次与动效（--shadow-*、--ease）。
- *   同时把引擎的 --lkes-* 覆盖成与站点同一套字面量，否则包内组件的灰与站点的灰会差半个色阶。
+ *   同时把 StarUI 的 --star-* 令牌覆盖成与站点同一套字面量，否则引擎组件的灰与站点的灰会差半个色阶。
  * @created 2026-11-02 01:05
- * @updated 2026-11-28 10:20 补字号/间距阶梯、层次阴影与缓动曲线；--lkes-* 与站点对齐
+ * @updated 2026-12-15 17:25 引擎令牌覆盖由 --lkes-* 改为直接覆盖 StarUI --star-*
  */
 
 :root {
@@ -84,15 +84,24 @@
   --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 
-  /* 引擎组件令牌对齐（未分层声明，优先级高于包内 @layer lkes.tokens） */
-  --lkes-bg: #ffffff;
-  --lkes-fg: #141417;
-  --lkes-muted: #85858e;
-  --lkes-fill: #f4f4f5;
-  --lkes-border: #e6e6ea;
-  --lkes-accent: #0b6b62;
-  --lkes-ring: #0b6b62;
-  --lkes-radius: 8px;
+  /* StarUI 令牌对齐站点色板（未分层声明，优先级高于包内 @layer） */
+  --star-bg: #ffffff;
+  --star-surface: #ffffff;
+  --star-surface-2: #f4f4f5;
+  --star-surface-3: #f0f0f3;
+  --star-border: #e6e6ea;
+  --star-border-strong: #d3d3da;
+  --star-fg: #141417;
+  --star-fg-2: #4c4c55;
+  --star-fg-3: #85858e;
+  --star-primary: #0b6b62;
+  --star-primary-hover: #08544d;
+  --star-primary-fg: #ffffff;
+  --star-primary-soft: #eaf5f3;
+  --star-ring: rgb(11 107 98 / 0.35);
+  --star-radius-sm: 5px;
+  --star-radius-md: 8px;
+  --star-radius-lg: 12px;
 }
 
 .dark,
@@ -122,11 +131,18 @@
   --shadow-2: 0 12px 30px -18px rgb(0 0 0 / 0.8), 0 2px 8px -4px rgb(0 0 0 / 0.5);
   --shadow-pop: 0 8px 22px -12px rgb(0 0 0 / 0.7), 0 1px 2px rgb(0 0 0 / 0.4);
 
-  --lkes-bg: #0a0b0c;
-  --lkes-fg: #ededf0;
-  --lkes-muted: #7a7a84;
-  --lkes-fill: #17191c;
-  --lkes-border: #232629;
-  --lkes-accent: #5ad8ca;
-  --lkes-ring: #5ad8ca;
+  --star-bg: #0a0b0c;
+  --star-surface: #121416;
+  --star-surface-2: #17191c;
+  --star-surface-3: #1d2124;
+  --star-border: #232629;
+  --star-border-strong: #35393f;
+  --star-fg: #ededf0;
+  --star-fg-2: #a8a8b2;
+  --star-fg-3: #7a7a84;
+  --star-primary: #5ad8ca;
+  --star-primary-hover: #7ce6da;
+  --star-primary-fg: #0a0b0c;
+  --star-primary-soft: #0d2422;
+  --star-ring: rgb(90 216 202 / 0.35);
 }

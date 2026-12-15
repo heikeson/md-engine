@@ -3,19 +3,19 @@
 Rendering Markdown with containers takes three steps: install, import the stylesheet, and put `prose-site` on the outer container.
 
 <Callout type="note" title="Version and runtime">
-  This page targets `0.6.0`. The `react` / `react-dom` peers are `>=19`; `engines.node` is `>=20` (build and publish only, nothing is checked at runtime).
+  This page targets `0.6.1`. The `react` / `react-dom` peers are `>=19`, `@heikeson/starui` is `>=0.16.0`, and `engines.node` is `>=20` (build and publish only, nothing is checked at runtime).
   The package is ESM-only: `exports` provides an `import` condition only, with no CJS entry.
 </Callout>
 
 ## Install
 
 <Tabs>
-  <Tab value="npm">npm install @heikeson/md-engine</Tab>
-  <Tab value="pnpm">pnpm add @heikeson/md-engine</Tab>
-  <Tab value="yarn">yarn add @heikeson/md-engine</Tab>
+  <Tab value="npm">npm install @heikeson/md-engine @heikeson/starui</Tab>
+  <Tab value="pnpm">pnpm add @heikeson/md-engine @heikeson/starui</Tab>
+  <Tab value="yarn">yarn add @heikeson/md-engine @heikeson/starui</Tab>
 </Tabs>
 
-The styles are plain CSS (`dist/styles.css`) with no `@apply`, so no Tailwind and no PostCSS configuration are needed.
+`@heikeson/starui` supplies the component tokens and precompiled styles, and is a required peer to install alongside the engine. The styles themselves are plain CSS (`dist/styles.css`) with no `@apply`, so no Tailwind and no PostCSS configuration are needed.
 
 ## Render the first block
 
@@ -81,7 +81,7 @@ const tidy = normalizeMarkdown(md);  // only when you want unified layout
 ## Where to go next
 
 <Tabs>
+  <Tab value="External projects">Read **Integration guide**: entries, styles, SSR boundaries, themes, editor and unpublished local builds.</Tab>
   <Tab value="Writing containers">Read **Container syntax**: attributes, children and writing rules for all 11 containers plus the generic `div`.</Tab>
   <Tab value="Building an admin UI">Read **Editor and diagrams**: `MarkdownEditor` props, shortcuts and scroll sync.</Tab>
-  <Tab value="Recolouring">Read **Styles and tokens**: the nine `--lkes-*` tokens and how to override them.</Tab>
 </Tabs>

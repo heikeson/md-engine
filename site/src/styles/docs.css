@@ -5,6 +5,7 @@
  *   正文行距放到 1.8，段间距小于标题上方留白——读长文时视线才不会被段落切碎。
  * @created 2026-11-02 01:28
  * @updated 2026-11-28 10:34 面包屑取代眉标；正文排版整备；补 .prose-site 基础排版
+ * @updated 2026-12-15 18:08 长行内码允许折行，避免窄屏正文横向溢出
  */
 
 .docs-sidebar {
@@ -194,7 +195,7 @@
   margin: 1.2em 0;
 }
 
-/* 链接与表格降进 @layer site（层序见 site.css：reset → site → lkes.tokens → lkes.components）：
+/* 链接与表格降进 @layer site（层序见 site.css：reset → site → lkes.components）：
    包内组件（卡片、文件树、TypeTable）的内部元素优先用包内样式，不被站点的正文排版压过；
    普通 Markdown 的链接与表格仍由这里排版——引擎不碰它们 */
 @layer site {
@@ -306,9 +307,10 @@
     box-shadow: inset 0 0 0 1px var(--line-faint);
   }
 
-  /* 正文里的行内码不在段首堆积空格 */
+  /* 正文里的长命令允许折行；nowrap 会把窄屏正文撑宽 */
   .doc-prose p code {
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 

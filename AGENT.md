@@ -3,6 +3,7 @@
 > @file AGENT.md
 > @description 面向协作者的硬性约束入口。对外接口以 `对接契约.md` 为唯一依据，版本更新记录的唯一载体是根目录 `CHANGELOG.md`，协作流程见 `贡献指南.md`。
 > @created 2026-10-26 23:39
+> @updated 2026-12-05 明确 `CHANGELOG.md` 只在发布版本时改，PR 不写版本条目
 > @updated 2026-12-04 01:15 按更新后的发布规范补段内相对链接口径（compare / PR）与「四项必齐」
 > @updated 2026-12-04 版本更新记录改指 `CHANGELOG.md`，补贡献指南入口与格式口径
 > @readonly 由维护者（@heikeson）维护，请勿直接编辑；变更请提 issue
@@ -28,7 +29,7 @@
 
 ## 二、版本更新记录
 
-- 唯一载体：根目录 **[CHANGELOG.md](./CHANGELOG.md)**，倒序累积，最新版本在最上方。
+- 唯一载体：根目录 **[CHANGELOG.md](./CHANGELOG.md)**，倒序累积，最新版本在最上方。只在发布版本时由维护者在 `chore(release)` 提交中改；开发与 PR 不动它。
 - 格式基准 Keep a Changelog 1.1.0：版本标题写 `## [X.Y.Z] - YYYY-MM-DD`（方括号包版本号、不带 `v`），段内小节一律 `###` 级；新版本按 新增 Added / 变更 Changed / 弃用 Deprecated / 移除 Removed / 修复 Fixed / 安全 Security 六类书写，没有变更的类别整段删除，其后固定接 `### 升级与使用 Upgrading & Usage`（四项必齐，没有内容的写「无」）与 `### 完整变更 Full Changelog`。
 - 段内链接一律相对写法：`[vA...vB](../../compare/vA...vB)`、`[#123](../../pull/123)`，不写 `https://github.com/<owner>/<repo>` 前缀。
 - 每次发版只改这一处；不新建「发布单」「验收记录」这类过程文档。

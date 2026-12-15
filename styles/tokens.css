@@ -1,50 +1,12 @@
 /**
- * @file 主题令牌（独立命名空间 --lkes-*）
- * @description 颜色配置的唯一出口，不依赖任何宿主主题、也不依赖 Tailwind。
- *   **引擎自带亮/暗两套字面量**：
- *   - 亮色定义在 `:root`；
- *   - 暗色定义在 `.dark` / `[data-theme="dark"]` 祖先作用域——组件样式里的 `var(--lkes-*)`
- *     在元素上解析，所以祖先一加 `.dark`，全部组件（Callout / Tabs / Steps / Cards /
- *     Accordion / Files / TypeTable / Image / 编辑器）同时切暗色，无需每个组件各写一份。
- *   两套值都是**字面量**而不是 `var(--宿主变量)`：自定义属性里的 var() 会在声明处
- *   （:root）就被替换并固化，宿主之后再改 `.dark` 也影响不到，这是"暗色不生效"的根源。
- *   要换色：在普通样式（不写 @layer）里重新声明同名变量即可，写在 :root、.dark 或
- *   正文容器上都生效——分层声明优先级低于未分层声明，无需抢引入顺序。
+ * @file 主题令牌入口（直接使用 StarUI --star-* 令牌）
+ * @description 引入 StarUI 独立样式入口（令牌 + 预编译工具类 + 组件基础层），宿主无需 Tailwind；
+ *   再引入默认材质 `plain` 的静态样式。配色、圆角、字体与阴影全部由 StarUI 的 `--star-*` 令牌提供，
+ *   宿主与 `StylePackProvider` / `ThemeProvider` 在任意祖先作用域改写 `--star-*` 即可换肤，包内不再做令牌映射。
+ *   按组件引入分片（`styles/callout.css` 等）时必须先引入本文件。
  * @created 2026-10-27 13:43
- * @updated 2026-11-01 22:58 改为引擎自带亮/暗两套字面量，去掉对宿主语义变量的依赖
+ * @updated 2026-12-15 17:25 移除 --lkes-* 与 --star-* 映射桥接，直接使用 StarUI 令牌
  */
 
-@layer lkes.tokens {
-  /* ---- 亮色（默认） ---- */
-  :root {
-    /* 面 / 文字 */
-    --lkes-bg: #ffffff;
-    --lkes-fg: #1f2937;
-    --lkes-muted: #6b7280;
-
-    /* 填充（浅底块：表头、代码、内联代码） */
-    --lkes-fill: #f3f4f6;
-
-    /* 线 / 强调 */
-    --lkes-border: #e5e7eb;
-    --lkes-accent: #0f766e;
-    --lkes-ring: #0f766e;
-
-    /* 形状与遮罩 */
-    --lkes-radius: 0.5rem;
-    --lkes-overlay: rgb(0 0 0 / 0.8);
-  }
-
-  /* ---- 暗色：祖先带 .dark（或 data-theme="dark"）即生效 ---- */
-  .dark,
-  [data-theme="dark"] {
-    --lkes-bg: #0f1419;
-    --lkes-fg: #e8eef2;
-    --lkes-muted: #9aa8b0;
-    --lkes-fill: #1a222a;
-    --lkes-border: #232c34;
-    --lkes-accent: #19d3c5;
-    --lkes-ring: #19d3c5;
-    --lkes-overlay: rgb(0 0 0 / 0.85);
-  }
-}
+@import "@heikeson/starui/styles.standalone.css";
+@import "./plain-pack.css";

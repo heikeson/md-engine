@@ -5,6 +5,7 @@
  *   因此本模块把渲染收敛成一条串行链 + 每次唯一 id，并把失败收敛成可展示的错误。
  * @created 2026-11-01 21:24
  * @updated 2026-11-02 22:57 新增 readSvgSize：从产物解析图表自然尺寸，供交互视图做初始适配
+ * @updated 2026-12-15 17:25 读取 --star-chart-*（由 --star-* 派生）
  */
 
 "use client";
@@ -207,9 +208,9 @@ function normalizeColor(value: string): string {
 /**
  * 解析当前生效的图表配色
  * @param dark 是否暗色
- * @param element 图表元素（用于读取 CSS 层的 `--lkes-chart-*` 覆盖）
+ * @param element 图表元素（用于读取 CSS 层的 `--star-chart-*` 覆盖）
  * @returns 该明暗下的完整配色
- * @description 优先级：**JS 配置**（`configureChartTheme`）→ 包自带的 `--lkes-chart-*` → 内置默认。
+ * @description 优先级：**JS 配置**（`configureChartTheme`）→ 包自带的 `--star-chart-*`（派生自 StarUI `--star-*`）→ 内置默认。
  *   全程不读宿主的 `--card` / `--foreground` / `--muted` 等语义变量：
  *   装完即可用，宿主换主题也不会让图表串色。
  */
@@ -223,14 +224,15 @@ export function resolveChartTokens(dark: boolean, element?: HTMLElement | null):
     if (!value) return fallback;
     return normalizeColor(value) || fallback;
   };
+  const fontFamily = style.getPropertyValue("--star-font-sans").trim() || base.fontFamily;
   return {
-    bg: read("--lkes-chart-bg", base.bg),
-    fg: read("--lkes-chart-fg", base.fg),
-    node: read("--lkes-chart-node", base.node),
-    nodeBorder: read("--lkes-chart-node-border", base.nodeBorder),
-    line: read("--lkes-chart-line", base.line),
-    series: base.series.map((fallback, index) => read(`--lkes-chart-series-${index + 1}`, fallback)),
-    fontFamily: base.fontFamily,
+    bg: read("--star-chart-bg", base.bg),
+    fg: read("--star-chart-fg", base.fg),
+    node: read("--star-chart-node", base.node),
+    nodeBorder: read("--star-chart-node-border", base.nodeBorder),
+    line: read("--star-chart-line", base.line),
+    series: base.series.map((fallback, index) => read(`--star-chart-series-${index + 1}`, fallback)),
+    fontFamily,
   };
 }
 

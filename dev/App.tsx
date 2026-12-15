@@ -9,6 +9,8 @@
  */
 
 import { useState, type ReactElement } from "react";
+import { StylePackProvider, ThemeProvider } from "@heikeson/starui/theme-provider";
+import { BUILTIN_STYLE_PACKS } from "@heikeson/starui/theme-provider";
 import { MdEngineProvider } from "../src/index";
 import { FIXTURES } from "./fixtures";
 import { TopBar, StatusBar, type Mode } from "./chrome";
@@ -24,6 +26,8 @@ export default function App(): ReactElement {
   const [fixtureId, setFixtureId] = useState<string>(FIRST.id);
   const [source, setSource] = useState<string>(FIRST.content);
   const [locale, setLocale] = useState<DevLocale>(() => readDevLocale());
+  /** 材质：default 走引擎内置 plain；其余由宿主注册并指定 surface */
+  const [surface, setSurface] = useState<string>("default");
   // 往返预期跟随所选样例：改文本不改变口径，换样例才换
   const expectation = FIXTURES.find((item) => item.id === fixtureId)?.roundtrip ?? "strict";
   const checks = useChecks(source, expectation);
@@ -39,6 +43,14 @@ export default function App(): ReactElement {
   /** 重置：把当前样例的原文重新灌回编辑器 */
   const handleReset = (): void => {
     handleFixtureChange(fixtureId);
+  };
+
+  /** 切换材质：仅亮 / 仅暗材质同时对齐明暗，避免在错误模式下预览 */
+  const handleSurfaceChange = (id: string): void => {
+    const pack = BUILTIN_STYLE_PACKS.find((item) => item.id === id);
+    if (pack?.tone === "dark") setDark(true);
+    else if (pack?.tone === "light") setDark(false);
+    setSurface(id);
   };
 
   /**
@@ -60,6 +72,8 @@ export default function App(): ReactElement {
             onModeChange={setMode}
             fixtureId={fixtureId}
             onFixtureChange={handleFixtureChange}
+            surface={surface}
+            onSurfaceChange={handleSurfaceChange}
             dark={dark}
             onToggleDark={() => setDark((prev) => !prev)}
             onReset={handleReset}
@@ -67,10 +81,22 @@ export default function App(): ReactElement {
             onLocaleChange={handleLocaleChange}
           />
           <main className="min-h-0 flex-1">
-            {mode === "render" ? (
-              <RenderPane source={source} onSourceChange={setSource} />
+            {surface === "default" ? (
+              mode === "render" ? (
+                <RenderPane source={source} onSourceChange={setSource} />
+              ) : (
+                <EditorPane source={source} onSourceChange={setSource} />
+              )
             ) : (
-              <EditorPane source={source} onSourceChange={setSource} />
+              <StylePackProvider packs={BUILTIN_STYLE_PACKS}>
+                <ThemeProvider surface={surface as never} className="h-full">
+                  {mode === "render" ? (
+                    <RenderPane source={source} onSourceChange={setSource} />
+                  ) : (
+                    <EditorPane source={source} onSourceChange={setSource} />
+                  )}
+                </ThemeProvider>
+              </StylePackProvider>
             )}
           </main>
           <StatusBar checks={checks} />

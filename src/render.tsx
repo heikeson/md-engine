@@ -23,6 +23,7 @@ import { REMARK_PARSE_PLUGINS, REMARK_TRANSFORMS, applySourceTransforms } from "
 import type { JsxBlock } from "./syntax/jsx-mdast";
 import { rehypePostprocess } from "./rehype-postprocess";
 import { MdEngineProvider, type UITextPatch } from "./internal/text";
+import { MdDefaultTheme } from "./internal/theme";
 import { useShallowStable } from "./internal/use-shallow-stable";
 
 /** 宿主可覆盖的组件类型 */
@@ -274,7 +275,9 @@ function RenderShell({
       fallbackLocale={config?.fallbackLocale}
       messages={textPatch}
     >
-      <div className={className}>{children}</div>
+      <MdDefaultTheme>
+        <div className={className}>{children}</div>
+      </MdDefaultTheme>
     </MdEngineProvider>
   );
 }

@@ -1,16 +1,16 @@
 /**
  * @file Timeline 时间线样式
- * @description 竖线由每个子项的 ::before 绘制（末项隐藏），节点圆点压在竖线上，
- *   写法与 Steps 一致：逐项连线，不依赖容器高度换算。
- *   语气色只声明色相（--lkes-tone），日期文字用 color-mix 向正文色混合，亮暗共用一套值。
+ * @description 竖线由每个子项的 ::before 绘制（末项隐藏），节点圆点压在竖线上；
+ *   语气色与文字色取 `--star-*` 令牌，随材质包换肤。
  * @created 2026-11-27 10:20
- * @updated 2026-11-27 10:20
+ * @updated 2026-12-15 语气与文字色迁移到 --star-* 令牌
  */
 
 @layer lkes.components {
   .prose-site .timeline {
     margin: 1.25rem 0;
     padding-inline-start: 1.5rem;
+    list-style: none;
   }
 
   .prose-site .timeline-item {
@@ -21,7 +21,6 @@
     padding-bottom: 0;
   }
 
-  /* 连接线：从圆点下方延伸到下一项（末项不画） */
   .prose-site .timeline-item::before {
     content: "";
     position: absolute;
@@ -29,13 +28,12 @@
     top: 0.875rem;
     bottom: 0;
     width: 1px;
-    background-color: var(--lkes-border, #e5e7eb);
+    background-color: var(--star-border);
   }
   .prose-site .timeline-item:last-child::before {
     display: none;
   }
 
-  /* 节点：圆点 + 背景色描边，压在连接线上 */
   .prose-site .timeline-marker {
     position: absolute;
     inset-inline-start: -1.5rem;
@@ -43,8 +41,8 @@
     width: 0.625rem;
     height: 0.625rem;
     border-radius: 9999px;
-    background-color: var(--lkes-tone, var(--lkes-accent, #0f766e));
-    box-shadow: 0 0 0 3px var(--lkes-bg, #ffffff);
+    background-color: var(--tone, var(--star-primary));
+    box-shadow: 0 0 0 3px var(--star-bg);
   }
 
   .prose-site .timeline-head {
@@ -58,12 +56,12 @@
   .prose-site .timeline-date {
     font-size: 0.8125rem;
     font-weight: 500;
-    color: color-mix(in oklab, var(--lkes-tone, var(--lkes-accent, #0f766e)) 70%, var(--lkes-fg, #1f2937));
+    color: color-mix(in oklab, var(--tone, var(--star-primary)) 70%, var(--star-fg));
   }
 
   .prose-site .timeline-title {
     font-weight: 600;
-    color: var(--lkes-fg, #1f2937);
+    color: var(--star-fg);
   }
 
   .prose-site .timeline-content > :first-child {
@@ -73,17 +71,16 @@
     margin-bottom: 0;
   }
 
-  /* 语气：只给色相，节点与日期色都从它派生 */
   .prose-site .timeline-item.is-note {
-    --lkes-tone: #3b82f6;
+    --tone: var(--star-info, #3b82f6);
   }
   .prose-site .timeline-item.is-tip {
-    --lkes-tone: #10b981;
+    --tone: var(--star-success, #10b981);
   }
   .prose-site .timeline-item.is-warning {
-    --lkes-tone: #f59e0b;
+    --tone: var(--star-warning, #f59e0b);
   }
   .prose-site .timeline-item.is-danger {
-    --lkes-tone: #ef4444;
+    --tone: var(--star-danger, #ef4444);
   }
 }

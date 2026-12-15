@@ -1,15 +1,15 @@
 /**
  * @file 卡片网格（`<Cards>` / `<Card>`）
- * @description 聚合内层 `<Card title="…" href="…" icon="…">` 为卡片：title 取自属性；
- *   href 存在时整卡可点击（`<a>` 包裹），否则为普通 div；icon 为短文本或 emoji，显示在标题左侧。
+ * @description 基于 StarUI Card 实现：聚合内层 `<Card title="…" href="…" icon="…">`；
+ *   href 存在时整卡可点击（`<a>` 包裹），icon 显示在标题左侧；
  *   属性值不经标准 Markdown 链接的协议白名单重写，故此处补渲染侧兜底（审计 4.3）。
  * @created 2026-09-03 21:54
- * @updated 2026-10-24 21:30 语法改为尖括号；新增 icon 支持
+ * @updated 2026-12-15 迁移到 @heikeson/starui 实现
  */
 "use client";
 
 import { Children, isValidElement, type ReactNode } from "react";
-import { cn } from "../internal/cn";
+import { Card as StarCard, CardContent } from "@heikeson/starui/card";
 import { isSafeHref } from "../internal/url-policy";
 
 /**
@@ -31,29 +31,35 @@ export default function Cards({ children }: { children?: ReactNode }) {
         };
         // 属性未经外链白名单处理：协议不合规时降级为不可点击卡片，而不是原样输出 href
         const safeHref = href && isSafeHref(href) ? href : undefined;
-        const cls = cn("card", safeHref && "card-link");
-        const inner = (
-          <>
-            {title || icon ? (
-              <div className="card-title">
-                {icon ? (
-                  <span className="card-icon" aria-hidden="true">
-                    {icon}
-                  </span>
-                ) : null}
-                {title}
-              </div>
-            ) : null}
-            <div className="card-body">{body ?? description}</div>
-          </>
+        const header =
+          title || icon ? (
+            <div className="card-title">
+              {icon ? (
+                <span className="card-icon" aria-hidden="true">
+                  {icon}
+                </span>
+              ) : null}
+              {title}
+            </div>
+          ) : undefined;
+        const card = (
+          <StarCard
+            variant="outline"
+            size="sm"
+            interactive={Boolean(safeHref)}
+            header={header}
+            className="card"
+          >
+            <CardContent className="card-body">{body ?? description}</CardContent>
+          </StarCard>
         );
         return safeHref ? (
-          <a key={i} href={safeHref} className={cls}>
-            {inner}
+          <a key={i} href={safeHref} className="card-link">
+            {card}
           </a>
         ) : (
-          <div key={i} className={cls}>
-            {inner}
+          <div key={i} className="card-slot">
+            {card}
           </div>
         );
       })}

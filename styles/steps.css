@@ -1,8 +1,8 @@
 /**
  * @file Steps 步骤样式
- * @description 竖线用 ::before 绘制，末项隐藏；颜色取 --lkes-* 令牌。
+ * @description 竖线用 ::before 绘制，末项隐藏；序号由 StarUI Tag 渲染，颜色/圆角/字体走 --star-* 令牌。
  * @created 2026-10-27 13:43
- * @updated 2026-10-27 13:49
+ * @updated 2026-12-15 序号迁移到 StarUI Tag，改用 --star-* 令牌
  */
 
 @layer lkes.components {
@@ -28,26 +28,29 @@
     top: 1.75rem;
     bottom: 0;
     width: 1px;
-    background-color: var(--lkes-border, #e5e7eb);
+    background-color: var(--star-border);
   }
   .prose-site .step:last-child::before {
     display: none;
   }
 
+  /* 序号：StarUI Tag 单字默认比高宽，这里锁成 24×24 正圆并与连接线居中对齐 */
   .prose-site .step-marker {
     position: relative;
     z-index: 10;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
     flex-shrink: 0;
-    border: 1px solid var(--lkes-border, #e5e7eb);
+    box-sizing: border-box;
+    width: 1.5rem;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    aspect-ratio: 1 / 1;
     border-radius: 9999px;
-    background-color: var(--lkes-bg, #ffffff);
-    font-size: 0.8125rem;
-    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
   }
 
   .prose-site .step-body {
@@ -58,6 +61,7 @@
   .prose-site .step-title {
     margin-bottom: 0.25rem;
     font-weight: 600;
+    color: var(--star-fg);
   }
 
   .prose-site .step-content > :first-child {

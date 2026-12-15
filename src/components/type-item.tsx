@@ -9,6 +9,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Tag } from "@heikeson/starui/tag";
 import { useUIText } from "../internal/text";
 
 /** 行参数 */
@@ -37,7 +38,11 @@ export default function TypeItem({ name, type, default: defaultValue, required, 
     <tr className="type-item">
       <td className="type-cell-name">
         <code>{name}</code>
-        {required ? <span className="type-required">{text.typeItemRequired}</span> : null}
+        {required ? (
+          <Tag size="small" variant="soft" color="danger" className="type-required">
+            {text.typeItemRequired}
+          </Tag>
+        ) : null}
       </td>
       <td>
         <code>{type ?? empty}</code>

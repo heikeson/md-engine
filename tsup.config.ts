@@ -38,6 +38,7 @@ const external: Options["external"] = [
   "unist-util-visit",
   "clsx",
   "tailwind-merge",
+  /^@heikeson\/starui(\/|$)/,
   "katex",
   // ICU 消息运行时：外置避免与宿主已装的 formatjs 生态各持一份
   "intl-messageformat",

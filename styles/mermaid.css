@@ -1,187 +1,129 @@
 /**
  * @file 图表样式（`<Mermaid>` 骨架与交互视图）
  * @description 卡片结构：顶部工具栏 + 图表区 + 右下角悬浮缩放条。
- *   **自带亮暗两套配色，不读宿主任何变量**：所有颜色先落到组件自己的
- *   `--lkes-chart-*` 局部变量上（亮色在 `.lkes-mermaid`、暗色在 `.dark .lkes-mermaid`），
- *   安装后什么都不用配就能用；要换色只需覆盖这些变量，或在 JS 里调 `configureChartTheme`。
- *   末尾是"变量管不到的表现属性"兜底：甘特任务条、序列图棒状箭头、ER 关系圆
- *   在 mermaid 源码里是硬编码颜色（默认蓝 / black / white），只能靠 CSS 覆盖。
+ *   配色从 `--star-chart-*` 派生自 StarUI `--star-*` 令牌，宿主切材质后图表随主题一起变；
+ *   仍保留 `--star-chart-*` 局部变量覆盖入口（写在任意作用域均可覆盖）。
+ *   末尾是"变量管不到的表现属性"兜底：甘特任务条、序列图棒状箭头、ER 关系圆。
  * @created 2026-11-01 21:34
- * @updated 2026-11-02 23:12 视口 touch-action 改为 pan-y（不再吞页面滚动），文本选择锁只在拖动期生效
+ * @updated 2026-12-15 17:25 图表局部变量改名 --star-chart-*，移除 --lkes-* 桥接
  */
 
 @layer lkes.components {
   .lkes-mermaid {
-    /* ---- 亮色一套（引擎自带默认） ---- */
-    --lkes-chart-bg: #ffffff;
-    --lkes-chart-surface: #f6f9f8;
-    --lkes-chart-fg: #1f2937;
-    --lkes-chart-muted: #6b7280;
-    --lkes-chart-node: #e7f0ea;
-    --lkes-chart-node-border: #c9d8cf;
-    --lkes-chart-line: #9aa8a0;
-    --lkes-chart-accent: #01c4b6;
-    --lkes-chart-series-1: #01c4b6;
-    --lkes-chart-series-2: #38bdf8;
-    --lkes-chart-series-3: #818cf8;
-    --lkes-chart-series-4: #c084fc;
-    --lkes-chart-series-5: #f472b6;
-    --lkes-chart-series-6: #fb923c;
+    /* ---- 由 StarUI 令牌派生（材质包在祖先作用域改写 --star-* 即同步） ---- */
+    --star-chart-bg: var(--star-bg, #ffffff);
+    --star-chart-surface: var(--star-surface-2, #f6f9f8);
+    --star-chart-fg: var(--star-fg, #1f2937);
+    --star-chart-muted: var(--star-fg-3, #6b7280);
+    --star-chart-node: var(--star-primary-soft, #e7f0ea);
+    --star-chart-node-border: var(--star-border, #c9d8cf);
+    --star-chart-line: var(--star-border-strong, #9aa8a0);
+    --star-chart-accent: var(--star-primary, #01c4b6);
+    --star-chart-series-1: var(--star-primary, #01c4b6);
+    --star-chart-series-2: var(--star-info, #38bdf8);
+    --star-chart-series-3: var(--star-primary-hover, #818cf8);
+    --star-chart-series-4: var(--star-success, #c084fc);
+    --star-chart-series-5: var(--star-warning, #f472b6);
+    --star-chart-series-6: var(--star-danger, #fb923c);
 
     position: relative;
     margin: 1.5rem 0;
     overflow: hidden;
-    border: 1px solid var(--lkes-chart-line, #9aa8a0);
-    border-radius: 0.75rem;
-    background: var(--lkes-chart-bg, #ffffff);
+    border: 1px solid var(--star-chart-line, #9aa8a0);
+    border-radius: var(--star-radius-lg, 0.75rem);
+    background: var(--star-chart-bg, #ffffff);
   }
 
-  /* ---- 暗色一套：祖先带 `.dark` 即生效（不依赖宿主的变量命名） ---- */
-  .dark .lkes-mermaid,
-  [data-theme="dark"] .lkes-mermaid {
-    --lkes-chart-bg: #161c22;
-    --lkes-chart-surface: #1c262c;
-    --lkes-chart-fg: #e8eef2;
-    --lkes-chart-muted: #9aa8b0;
-    --lkes-chart-node: #1e3037;
-    --lkes-chart-node-border: #2f4a52;
-    --lkes-chart-line: #7a8a92;
-    --lkes-chart-accent: #19d3c5;
-    --lkes-chart-series-1: #19d3c5;
-    border-color: var(--lkes-chart-line, #7a8a92);
-    background: var(--lkes-chart-bg, #161c22);
-  }
-
-  /* 左区：模式按钮 + 标题。标题并入工具栏，不单独占一行、不加底色 */
   .lkes-mermaid-leading {
     display: flex;
+    flex: 0 1 auto;
     align-items: center;
     gap: 0.5rem;
     min-width: 0;
   }
 
+  /* 占位骨架模式标签（非 StarUI Button）补齐与交互工具栏一致的排版 */
+  span.lkes-mermaid-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+  }
+
   .lkes-mermaid-title {
+    flex: 0 0 auto;
+    min-width: 0;
     overflow: hidden;
-    color: var(--lkes-chart-fg, #1f2937);
+    color: var(--star-chart-fg, #1f2937);
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* ---- 顶部工具栏 ---- */
   .lkes-mermaid-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.25rem 0.75rem;
     padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--lkes-chart-node-border, #c9d8cf);
-    background: var(--lkes-chart-surface, #f6f9f8);
-    color: var(--lkes-chart-muted, #6b7280);
+    border-bottom: 1px solid var(--star-chart-node-border, #c9d8cf);
+    background: var(--star-chart-surface, #f6f9f8);
+    color: var(--star-chart-muted, #6b7280);
     font-size: 0.8125rem;
     line-height: 1.4;
   }
 
   .lkes-mermaid-mode {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.25rem 0.375rem;
-    border: 0;
-    border-radius: 0.375rem;
-    background: transparent;
-    /* 主色：它是这张卡片唯一的"动作入口"，用强调色才能从底里跳出来 */
-    color: var(--lkes-chart-accent, #01c4b6);
-    font: inherit;
-    cursor: default;
+    color: var(--star-chart-accent, #01c4b6);
   }
 
-  /* 只有交互视图里的按钮才给可点反馈；占位骨架用 span，不误导点击 */
-  button.lkes-mermaid-mode {
-    cursor: pointer;
-  }
-
-  button.lkes-mermaid-mode:hover {
-    background: var(--lkes-chart-bg, #ffffff);
-    color: var(--lkes-chart-accent, #01c4b6);
-    filter: brightness(1.08);
+  /* 工具栏按钮收紧字号与间距，窄栏下给标题留出空间 */
+  .lkes-mermaid-header button {
+    gap: 0.3125rem;
+    padding-inline: 0.375rem;
+    font-size: 0.8125rem;
   }
 
   .lkes-mermaid-actions {
     display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
     gap: 0.125rem;
+    margin-inline-start: auto;
   }
 
-  .lkes-mermaid-actions button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3125rem;
-    padding: 0.25rem 0.5rem;
-    border: 0;
-    border-radius: 0.375rem;
-    background: transparent;
-    /* 正文色而不是次级灰：暗色下才够亮，能看清是三个可点的操作 */
-    color: var(--lkes-chart-fg, #1f2937);
-    font: inherit;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
-  }
-
-  .lkes-mermaid-actions button:hover:not(:disabled) {
-    background: var(--lkes-chart-bg, #ffffff);
-    color: var(--lkes-chart-accent, #01c4b6);
-  }
-
-  .lkes-mermaid-actions button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  /* ---- 图表区 / 源码区 ---- */
-  /* 不设 min-height：默认按内容自适应（图表多高就多高）。
-     不留内边距：画布（视口）边界必须与卡片边界重合，中间不能出现空白带 */
   .lkes-mermaid-body {
     padding: 0;
     overflow: hidden;
-    background: var(--lkes-chart-bg, #ffffff);
+    background: var(--star-chart-bg, #ffffff);
   }
 
-  /* 视口：手势面 + 裁切区。拖的是它，不是图 —— 图表区空白处按住也能拖。
-     高度由内联 style 给（height 上限，或初始适配高度） */
   .lkes-mermaid-viewport {
     position: relative;
     width: 100%;
     overflow: hidden;
     cursor: grab;
-    /* 只把纵向滚动留给浏览器：单指竖滑照样能滚页面，横向拖动与双指捏合归组件。
-       不要写 touch-action: none —— 那等于吞掉整块区域的页面滚动 */
     touch-action: pan-y;
   }
 
-  /* 拖动中指针可能已在视口外，用属性驱动才能保持 grabbing 手感；
-     文本选择只在拖动期锁住：静止时图里的字要能选中复制 */
   .lkes-mermaid-viewport[data-dragging="true"] {
     cursor: grabbing;
     user-select: none;
     -webkit-user-select: none;
   }
 
-  /* 变换层：绝对定位在视口左上角、按内容自然尺寸渲染。
-     这样 translate 即「内容左上角在视口中的坐标」，与 use-zoom 的锚点换算口径一致。
-     **不要加 will-change / translate3d / backface-visibility**：那会把本层提升为合成层，
-     SVG 被按固定倍率栅格化成位图后再放大，放大即糊（参考实现同样只用 2D transform）。 */
   .lkes-mermaid-canvas {
     position: absolute;
     top: 0;
     left: 0;
-    /* 尺寸解析失败时的兜底：按视口宽铺开，不产生 0 宽空白 */
     width: 100%;
     transform-origin: 0 0;
   }
 
-  /* 图底透明：卡片底即图底，避免出现与卡片不同色的矩形。
-     mermaid 内联的 width="100%" / style="max-width:…px" 交给这里统一接管 */
   .lkes-mermaid-canvas > svg {
     display: block;
     width: 100%;
@@ -190,8 +132,6 @@
     background: transparent;
   }
 
-  /* 尺寸解析失败（极少见）时的兜底：回到文档流，让图自己撑开高度；
-     此时不做缩放平移，退化为静态显示 */
   .lkes-mermaid-canvas[data-static="true"] {
     position: static;
     width: 100%;
@@ -206,39 +146,26 @@
     margin: 0;
     box-sizing: border-box;
     width: 100%;
-    /* 内边距从图表区移到源码区：源码仍需呼吸感，图表则要贴边。
-       限高由内联 style 给（height 属性），这里只管滚动 */
     padding: 1rem;
     overflow: auto;
-    color: var(--lkes-chart-fg, #1f2937);
+    color: var(--star-chart-fg, #1f2937);
     font-size: 0.8125rem;
     line-height: 1.7;
     white-space: pre;
   }
 
-  .lkes-mermaid-hint,
-  .lkes-mermaid-error {
+  .lkes-mermaid-hint {
     margin: 0;
     padding: 0 0.875rem 0.625rem;
     font-size: 0.75rem;
     text-align: center;
-  }
-
-  .lkes-mermaid-hint {
-    color: var(--lkes-chart-muted, #6b7280);
+    color: var(--star-chart-muted, #6b7280);
   }
 
   .lkes-mermaid-error {
-    color: #e5484d;
+    margin: 0.5rem;
   }
 
-  .dark .lkes-mermaid-error,
-  [data-theme="dark"] .lkes-mermaid-error {
-    color: #ff6b6b;
-  }
-
-  /* ---- 右下角悬浮缩放条 ---- */
-  /* 不在变换层内：缩放时不会跟着缩小或移出视野 */
   .lkes-mermaid-zoom {
     position: absolute;
     inset-inline-end: 0.875rem;
@@ -247,54 +174,31 @@
     align-items: center;
     gap: 0.125rem;
     padding: 0.25rem;
-    border: 1px solid var(--lkes-chart-node-border, #c9d8cf);
+    border: 1px solid var(--star-chart-node-border, #c9d8cf);
     border-radius: 9999px;
-    /* 用 surface 而不是卡片底：与卡片拉开一档，否则药丸"融"在卡片里看不出来 */
-    background: var(--lkes-chart-surface, #f6f9f8);
+    background: var(--star-chart-surface, #f6f9f8);
     box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
   }
 
-  .lkes-mermaid-zoom button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.875rem;
-    height: 1.875rem;
-    border: 0;
-    border-radius: 9999px;
-    background: transparent;
-    color: var(--lkes-chart-fg, #1f2937);
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
-  }
-
-  .lkes-mermaid-zoom button:hover {
-    background: var(--lkes-chart-bg, #ffffff);
-    color: var(--lkes-chart-accent, #01c4b6);
-  }
-
   /* ---- 变量管不到的硬编码色：只能用 CSS 覆盖 ---- */
-  /* 甘特：taskBkgColor 等变量在部分版本不生效，任务条/分区/今天线会退回默认蓝 */
   .lkes-mermaid-canvas svg rect.task,
   .lkes-mermaid-canvas svg rect.taskTextOutside,
   .lkes-mermaid-canvas svg rect.section,
   .lkes-mermaid-canvas svg rect.today {
-    fill: var(--lkes-chart-node, #e7f0ea) !important;
+    fill: var(--star-chart-node, #e7f0ea) !important;
   }
 
   .lkes-mermaid-canvas svg rect.task[class*="active"],
   .lkes-mermaid-canvas svg rect.activeTask {
-    fill: var(--lkes-chart-node, #e7f0ea) !important;
+    fill: var(--star-chart-node, #e7f0ea) !important;
   }
 
-  /* 序列图「棒状箭头」marker 的 stroke="black"：暗色底上不可见 */
   .lkes-mermaid-canvas svg marker[id$="-stickTopArrowHead"] path,
   .lkes-mermaid-canvas svg marker[id$="-stickBottomArrowHead"] path {
-    stroke: var(--lkes-chart-line, #9aa8a0);
+    stroke: var(--star-chart-line, #9aa8a0);
   }
 
-  /* ER 关系「零或一」marker 的 <circle fill="white">：填成图底才是空心圆 */
   .lkes-mermaid-canvas svg marker.er circle {
-    fill: var(--lkes-chart-bg, #ffffff);
+    fill: var(--star-chart-bg, #ffffff);
   }
 }

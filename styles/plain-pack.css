@@ -1,0 +1,38 @@
+/*!
+ * 默认材质 plain 的静态样式（由 @heikeson/starui@0.16.0 的 stylePackCss(plainStylePack) 生成后固化）
+ * @description 固化为静态 CSS 后，默认材质无需每个渲染器实例在 DOM 里重复注入 <style> 与 OrnamentDefs，
+ *   显著减小 SSR 标记体积；宿主通过 StylePackProvider 注册其他材质时仍由 StarUI 运行时注入对应 CSS。
+ */
+
+[data-star-surface="plain"][data-star-surface] {
+  --star-shadow-raise: none;
+  --star-shadow-card: none;
+  --star-shadow-pop: none;
+  --star-shadow-float: 0 18px 38px -24px rgb(0 0 0 / 0.22);
+}
+
+@scope ([data-star-surface="plain"]) to ([data-star-surface], [data-star-surface-boundary]) {
+  :where(:scope) [data-star-card],
+  :where(:scope) [data-star-popover],
+  :where(:scope) [data-star-dialog-panel],
+  :where(:scope) [data-star-picker-panel],
+  :where(:scope) [data-star-context-menu],
+  :where(:scope) [data-star-toast],
+  :where(:scope) [data-star-accordion][data-variant="bordered"],
+  :where(:scope) [data-star-table],
+  [data-star-card]:where(:scope) {
+    box-shadow: none;
+  }
+
+  :where(:scope) [data-star-card],
+  [data-star-card]:where(:scope) {
+    transition:
+      border-color 150ms var(--star-ease-standard),
+      background-color 150ms var(--star-ease-standard);
+  }
+
+  :where(:scope) [data-star-card]:hover,
+  [data-star-card]:where(:scope):hover {
+    border-color: var(--star-border-strong);
+  }
+}

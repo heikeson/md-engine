@@ -22,6 +22,10 @@ import {
   useUIText,
   type UITextPatch,
 } from "../internal/text";
+import { MdDefaultTheme } from "../internal/theme";
+import { Button } from "@heikeson/starui/button";
+import { Segmented } from "@heikeson/starui/segmented";
+import { Separator } from "@heikeson/starui/separator";
 import { formatDiagnostic } from "../internal/diagnostics";
 import { useShallowStable } from "../internal/use-shallow-stable";
 import {
@@ -127,7 +131,9 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
       fallbackLocale={config?.fallbackLocale}
       messages={patch}
     >
-      <EditorShell {...props} />
+      <MdDefaultTheme>
+        <EditorShell {...props} />
+      </MdDefaultTheme>
     </MdEngineProvider>
   );
 }
@@ -276,11 +282,12 @@ function EditorShell({ value, onChange, view = "split", config, fullscreen, onTo
 
   return (
     <div className="md-editor">
-      <div className="md-editor-toolbar">
+      <div className="md-editor-toolbar" role="toolbar" aria-label={text.editorViewGroup}>
         {WRAP_ITEMS.map((item) => (
-          <button
+          <Button
             key={item.key}
-            type="button"
+            type="text"
+            size="sm"
             onClick={() =>
               applyLive((doc, sel) =>
                 wrapSelection(doc, sel, item.before, item.after, text.editorWrapPlaceholder),
@@ -289,24 +296,26 @@ function EditorShell({ value, onChange, view = "split", config, fullscreen, onTo
             disabled={config?.readOnly}
           >
             {text[item.labelKey]}
-          </button>
+          </Button>
         ))}
-        <span className="md-editor-sep" />
+        <Separator orientation="vertical" size="sm" className="md-editor-sep" />
         {LINE_ITEMS.map((item) => (
-          <button
+          <Button
             key={item.key}
-            type="button"
+            type="text"
+            size="sm"
             onClick={() => applyLive((doc, sel) => toggleLinePrefix(doc, sel, item.prefix))}
             disabled={config?.readOnly}
           >
             {text[item.labelKey]}
-          </button>
+          </Button>
         ))}
-        <span className="md-editor-sep" />
+        <Separator orientation="vertical" size="sm" className="md-editor-sep" />
         {INSERTABLE_BLOCKS.map((name) => (
-          <button
+          <Button
             key={name}
-            type="button"
+            type="text"
+            size="sm"
             // 按钮文字是 Markdown 里的组件标识符，不翻译；提示文案与骨架占位文字本地化
             title={t("editorInsertBlock", { name })}
             onClick={() =>
@@ -315,33 +324,31 @@ function EditorShell({ value, onChange, view = "split", config, fullscreen, onTo
             disabled={config?.readOnly}
           >
             {name}
-          </button>
+          </Button>
         ))}
         <span className="md-editor-grow" />
-        <div className="md-editor-views" role="group" aria-label={text.editorViewGroup}>
-          {VIEW_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              data-active={viewMode === option.value}
-              aria-pressed={viewMode === option.value}
-              onClick={() => setViewMode(option.value)}
-            >
-              {text[option.labelKey]}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          size="sm"
+          value={viewMode}
+          options={VIEW_OPTIONS.map((option) => ({
+            value: option.value,
+            label: text[option.labelKey],
+          }))}
+          onValueChange={(value) => setViewMode(value as EditorView)}
+          aria-label={text.editorViewGroup}
+          className="md-editor-views"
+        />
         {onToggleFullscreen ? (
-          <button type="button" onClick={onToggleFullscreen}>
+          <Button type="default" size="sm" onClick={onToggleFullscreen}>
             {fullscreen ? text.editorExitFullscreen : text.editorFullscreen}
-          </button>
+          </Button>
         ) : null}
       </div>
 
       <div className="md-editor-body">
         {viewMode !== "preview" && <div ref={hostRef} className="md-editor-source" />}
         {viewMode !== "source" && (
-          <div ref={previewRef} className="md-editor-preview">
+          <div ref={previewRef} className="md-editor-preview" data-star-scroll="">
             {/* tree 复用上面 parse() 的产物，不再二次解析；sourcePositions：给块级元素写
                 data-src-start，供滚动同步按内容对齐；components 由宿主注入（传 mermaidComponents
                 后图表在编辑器里也是交互视图）；locale 与文案继承外层 Provider，无需重复传 */}

@@ -200,7 +200,7 @@ const CASES = [
       return count === 2 ? null : `块索引里 TypeItem 数 ${count}，期望 2`;
     },
     html: (html) =>
-      html.includes('class="type-item"') && html.includes("必填") ? null : "类型表未渲染出数据行",
+      html.includes("data-star-table") && html.includes("必填") ? null : "类型表未渲染出数据行",
   },
   {
     name: "行内子项：Steps / Cards / Accordion",
@@ -236,7 +236,7 @@ const CASES = [
       return list[0].attributes.width === "2" && list[1].attributes.width === "1" ? null : "宽度属性丢失";
     },
     html: (html) =>
-      html.includes('class="columns"') && html.includes("--lkes-col-grow:2")
+      html.includes('class="columns"') && html.includes("--star-col-grow:2")
         ? null
         : `列宽未下发：${html}`,
   },
@@ -326,15 +326,12 @@ const CASES = [
     },
   },
   {
-    name: "Image：懒加载与放大触发面键盘可达",
+    name: "Image：放大触发面键盘可达（StarUI 灯箱）",
     md: "<Image src=\"/a.png\" alt=\"图\" caption=\"题注\" zoom />\n",
     identical: true,
     html: (html) => {
-      if (!html.includes('loading="lazy"') || !html.includes('decoding="async"')) {
-        return "缺少懒加载 / 异步解码属性";
-      }
-      if (!html.includes('role="button"') || !html.includes('tabindex="0"')) {
-        return "放大触发面不可键盘访问";
+      if (!html.includes("<button") || !html.includes('data-preview="true"')) {
+        return "放大触发面不是可键盘聚焦的按钮";
       }
       return html.includes('aria-haspopup="dialog"') ? null : "缺少 aria-haspopup";
     },

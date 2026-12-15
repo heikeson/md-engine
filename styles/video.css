@@ -1,9 +1,8 @@
 /**
  * @file Video 视频样式
- * @description 与 Image 同一套排版口径：居中、限宽、题注弱化；
- *   视频自身背景压黑，避免未加载时闪烁宿主底色。
+ * @description 与 Image 同一套排版口径：居中、限宽、题注弱化；颜色/圆角走 --star-* 令牌。
  * @created 2026-11-27 10:20
- * @updated 2026-11-27 10:20
+ * @updated 2026-12-15 令牌迁移到 --star-*
  */
 
 @layer lkes.components {
@@ -16,13 +15,13 @@
     display: block;
     width: 100%;
     max-width: 100%;
-    border-radius: var(--lkes-radius, 0.5rem);
+    border-radius: var(--star-radius-md);
     background-color: #000000;
   }
 
   .prose-site .video figcaption {
     margin-top: 0.5rem;
     font-size: 0.875rem;
-    color: var(--lkes-muted, #6b7280);
+    color: var(--star-fg-3);
   }
 }

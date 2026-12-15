@@ -112,6 +112,7 @@
     "unist-util-visit": "5.1.0"
   },
   "peerDependencies": {
+    "@heikeson/starui": ">=0.16.0",
     "mermaid": ">=11",
     "react": ">=19",
     "react-dom": ">=19"
@@ -123,6 +124,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
+    "@heikeson/starui": "0.16.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.5",
     "@types/react": "^19.0.0",

@@ -38,10 +38,11 @@ export function RenderPane({ source, onSourceChange }: PaneProps): ReactElement 
           value={source}
           onChange={(event) => onSourceChange(event.target.value)}
           spellCheck={false}
+          data-star-scroll=""
           className="min-h-0 flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-6 outline-none"
         />
       </section>
-      <section className="min-h-0 flex-1 overflow-y-auto p-6">
+      <section className="min-h-0 flex-1 overflow-y-auto p-6" data-star-scroll="">
         <MarkdownRenderer
           content={source}
           className="prose-site mx-auto max-w-3xl"

@@ -1,18 +1,19 @@
 /**
  * @file Files 文件树样式（Files / Folder / File）
- * @description 原生 details 折叠，零 JS；目录图标双形态靠 details[open] 切换。颜色取 --lkes-* 令牌。
+ * @description 原生 details 折叠，零 JS；颜色 / 圆角 / 字体走 --star-* 令牌，随材质包换肤。
  * @created 2026-10-27 13:43
- * @updated 2026-11-02 20:46 链接形态的文件名不继承宿主链接色与下划线
+ * @updated 2026-12-15 令牌迁移到 --star-*
  */
 
 @layer lkes.components {
   .prose-site .files {
     margin: 1.25rem 0;
-    padding: 0.5rem;
-    border: 1px solid var(--lkes-border, #e5e7eb);
-    border-radius: var(--lkes-radius, 0.5rem);
-    background-color: color-mix(in oklab, var(--lkes-fill, #f3f4f6) 20%, transparent);
     font-size: 0.875rem;
+    color: var(--star-fg);
+  }
+
+  .prose-site .files-tree {
+    padding: 0.5rem;
   }
 
   .prose-site .files-row {
@@ -20,8 +21,8 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.25rem 0.5rem;
-    border-radius: 0.375rem;
-    color: var(--lkes-muted, #6b7280);
+    border-radius: var(--star-radius-sm);
+    color: var(--star-fg-2);
   }
 
   .prose-site .files-folder > summary {
@@ -31,8 +32,8 @@
   }
 
   .prose-site .files-folder > summary:hover {
-    background-color: color-mix(in oklab, var(--lkes-fill, #f3f4f6) 60%, transparent);
-    color: var(--lkes-fg, #1f2937);
+    background-color: color-mix(in oklab, var(--star-surface-2) 70%, transparent);
+    color: var(--star-fg);
   }
 
   .prose-site .files-folder > summary::-webkit-details-marker {
@@ -49,7 +50,6 @@
     transform: rotate(90deg);
   }
 
-  /* 目录图标双形态：收起闭合、展开敞口，纯 CSS 切换 */
   .prose-site .files-folder > summary .files-shape-open {
     display: none;
   }
@@ -60,11 +60,10 @@
     display: inline;
   }
 
-  /* 嵌套层级用起始侧缩进线表示（RTL 下自动翻到右侧） */
   .prose-site .files-children {
     margin-inline-start: 0.75rem;
     padding-inline-start: 0.5rem;
-    border-inline-start: 1px solid color-mix(in oklab, var(--lkes-border, #e5e7eb) 70%, transparent);
+    border-inline-start: 1px solid color-mix(in oklab, var(--star-border) 70%, transparent);
   }
 
   .prose-site .files-icon {
@@ -79,7 +78,6 @@
     white-space: nowrap;
   }
 
-  /* 链接形态的文件名：颜色跟随行状态（含 hover），不继承宿主的链接色与下划线 */
   .prose-site a.files-name {
     color: inherit;
     text-decoration: none;
@@ -87,25 +85,24 @@
 
   .prose-site .files-folder-name {
     font-weight: 500;
-    color: var(--lkes-fg, #1f2937);
+    color: var(--star-fg);
   }
 
   .prose-site .files-count {
     margin-inline-start: auto;
     font-size: 11px;
     font-variant-numeric: tabular-nums;
-    color: var(--lkes-muted, #6b7280);
+    color: var(--star-fg-3);
   }
 
   .prose-site .files-file-row {
     transition: background-color 150ms ease, color 150ms ease;
   }
   .prose-site .files-file-row:hover {
-    background-color: color-mix(in oklab, var(--lkes-fill, #f3f4f6) 60%, transparent);
-    color: var(--lkes-fg, #1f2937);
+    background-color: color-mix(in oklab, var(--star-surface-2) 70%, transparent);
+    color: var(--star-fg);
   }
 
-  /* 文件行无箭头，补等宽占位使其与目录名对齐 */
   .prose-site .files-spacer {
     display: inline-block;
     width: 10px;

@@ -52,9 +52,11 @@ function subscribe(listener: () => void): () => void {
  */
 function isDarkNow(element?: HTMLElement | null): boolean {
   if (typeof document === "undefined") return false;
-  if (element && element.closest(".dark")) return true;
+  // StarUI 与引擎令牌都支持 `.dark` 与 `[data-theme="dark"]` 两种暗色标记
+  const darkSelector = '.dark, [data-theme="dark"]';
+  if (element && element.closest(darkSelector)) return true;
   return (
-    document.documentElement.classList.contains("dark") || document.body.classList.contains("dark")
+    document.documentElement.matches(darkSelector) || document.body.matches(darkSelector)
   );
 }
 

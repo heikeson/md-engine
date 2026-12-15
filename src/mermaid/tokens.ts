@@ -7,7 +7,7 @@
  * @updated 2026-11-01 22:51 内置亮/暗两套配色 + configureChartTheme（零宿主依赖）
  */
 
-/** 图表可用的设计令牌（由调用方从 `--lkes-chart-*` 计算值取来） */
+/** 图表可用的设计令牌（由调用方从 `--star-chart-*` 计算值取来） */
 export interface ChartTokens {
   /** 图表底板 */
   bg: string;

@@ -7,6 +7,7 @@
  */
 
 import type { ReactElement } from "react";
+import { BUILTIN_STYLE_PACKS } from "@heikeson/starui/theme-provider";
 import { formatDiagnostic, useLocale, useMessage } from "../src/index";
 import type { Diagnostic } from "../src/policy";
 import type { Checks, RoundtripStatus } from "./use-checks";
@@ -43,6 +44,8 @@ interface TopBarProps {
   onModeChange: (mode: Mode) => void;
   fixtureId: string;
   onFixtureChange: (id: string) => void;
+  surface: string;
+  onSurfaceChange: (id: string) => void;
   dark: boolean;
   onToggleDark: () => void;
   onReset: () => void;
@@ -93,6 +96,8 @@ export function TopBar(props: TopBarProps): ReactElement {
     onModeChange,
     fixtureId,
     onFixtureChange,
+    surface,
+    onSurfaceChange,
     dark,
     onToggleDark,
     onReset,
@@ -118,6 +123,36 @@ export function TopBar(props: TopBarProps): ReactElement {
               {item.label}
             </option>
           ))}
+        </select>
+        <select
+          value={surface}
+          onChange={(event) => onSurfaceChange(event.target.value)}
+          className="rounded-md border border-border bg-background px-2 py-1 text-xs"
+          aria-label={locale === "zh-CN" ? "材质" : "Material"}
+          title={
+            locale === "zh-CN"
+              ? "材质包：标注「仅暗色 / 仅亮色」的材质只适配对应明暗模式"
+              : "Style packs marked dark-only / light-only only support that color scheme"
+          }
+        >
+          <option value="default">{locale === "zh-CN" ? "材质：引擎默认" : "Material: engine default"}</option>
+          {BUILTIN_STYLE_PACKS.map((pack) => {
+            const toneHint =
+              pack.tone === "dark"
+                ? locale === "zh-CN"
+                  ? "（仅暗色）"
+                  : " (dark only)"
+                : pack.tone === "light"
+                  ? locale === "zh-CN"
+                    ? "（仅亮色）"
+                    : " (light only)"
+                  : "";
+            return (
+              <option key={pack.id} value={pack.id}>
+                {(locale === "zh-CN" ? pack.label : pack.labelEn ?? pack.label) + toneHint}
+              </option>
+            );
+          })}
         </select>
         <ModeSwitch mode={mode} onModeChange={onModeChange} messages={messages} />
         <button

@@ -1,14 +1,16 @@
 /**
  * @file 图表顶部工具栏（客户端）
  * @description 左：模式切换（图表 / 源码）；右：复制源码、下载 SVG、下载 PNG。
- *   与代码块工具栏保持同一视觉语言（图标 + 文字、次要色、悬停加重）。
+ *   按钮与复制反馈由 StarUI Button / CopyButton 提供，随材质包换肤。
  * @created 2026-11-01 22:29
- * @updated 2026-11-02 10:39 固定文案改走 UIText（config.text 可覆写）
+ * @updated 2026-12-15 迁移到 @heikeson/starui Button / CopyButton 实现
  */
 
 "use client";
 
-import { useRef, useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
+import { Button } from "@heikeson/starui/button";
+import { CopyButton } from "@heikeson/starui/copy-button";
 import { useUIText } from "../internal/text";
 import { CodeIcon, CopyIcon, DownloadIcon, ImageIcon } from "./icons";
 
@@ -39,49 +41,40 @@ export interface MermaidHeaderProps {
 export default function MermaidHeader(props: MermaidHeaderProps): ReactElement {
   const { showSource, canExport, source, title, onToggleView, onExportSvg, onExportPng } = props;
   const text = useUIText();
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | null>(null);
-
-  /** 复制源码到剪贴板；成功后在按钮上反馈 1.5 秒 */
-  const onCopy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(source);
-      setCopied(true);
-      if (timer.current !== null) window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* 剪贴板不可用（非安全上下文等）时静默忽略，不打断阅读 */
-    }
-  };
 
   return (
     <div className="lkes-mermaid-header">
       <div className="lkes-mermaid-leading">
-        <button
-          type="button"
+        <Button
+          type="text"
+          size="sm"
           className="lkes-mermaid-mode"
           onClick={onToggleView}
           aria-pressed={showSource}
           title={showSource ? text.mermaidToChart : text.mermaidToSource}
+          icon={<CodeIcon />}
         >
-          <CodeIcon />
-          <span>{showSource ? text.mermaidChartView : text.mermaidSourceView}</span>
-        </button>
+          {showSource ? text.mermaidChartView : text.mermaidSourceView}
+        </Button>
         {title ? <span className="lkes-mermaid-title">{title}</span> : null}
       </div>
       <div className="lkes-mermaid-actions">
-        <button type="button" onClick={onCopy}>
-          <CopyIcon />
-          <span>{copied ? text.mermaidCopied : text.mermaidCopySource}</span>
-        </button>
-        <button type="button" onClick={onExportSvg} disabled={!canExport}>
-          <DownloadIcon />
-          <span>{text.mermaidDownloadSvg}</span>
-        </button>
-        <button type="button" onClick={onExportPng} disabled={!canExport}>
-          <ImageIcon />
-          <span>{text.mermaidDownloadPng}</span>
-        </button>
+        <CopyButton
+          type="text"
+          size="sm"
+          compact
+          text={source}
+          label={text.mermaidCopySource}
+          copiedLabel={text.mermaidCopied}
+          failedLabel={text.mermaidCopySource}
+          icon={<CopyIcon />}
+        />
+        <Button type="text" size="sm" onClick={onExportSvg} disabled={!canExport} icon={<DownloadIcon />}>
+          {text.mermaidDownloadSvg}
+        </Button>
+        <Button type="text" size="sm" onClick={onExportPng} disabled={!canExport} icon={<ImageIcon />}>
+          {text.mermaidDownloadPng}
+        </Button>
       </div>
     </div>
   );

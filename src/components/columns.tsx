@@ -2,9 +2,9 @@
  * @file 多列布局（`<Columns>` / `<Column>`）
  * @description 聚合内层 `<Column width="…">` 为横向多列。width 纯数字按比例分配（跨列宽），
  *   带单位（px / % / rem / em / ch / vw）按固定宽度；其余写法忽略、退回等分。
- *   列宽以 CSS 变量下发（--lkes-col-grow / --lkes-col-basis），窄屏堆叠由包内样式接管。
+ *   列宽以 CSS 变量下发（--star-col-grow / --star-col-basis），窄屏堆叠由包内样式接管。
  * @created 2026-11-27 10:20
- * @updated 2026-11-27 10:20
+ * @updated 2026-12-15 17:25 列宽变量改名 --star-col-*
  */
 
 "use client";
@@ -19,8 +19,8 @@ const RATIO_RE = /^\d+(?:\.\d+)?$/;
 
 /** 列宽自定义属性（样式层读取，不在元素上写 flex 声明，窄屏才能整条覆盖） */
 interface ColumnVars extends CSSProperties {
-  "--lkes-col-grow"?: number;
-  "--lkes-col-basis"?: string;
+  "--star-col-grow"?: number;
+  "--star-col-basis"?: string;
 }
 
 /**
@@ -34,9 +34,9 @@ function columnVars(width?: string): ColumnVars | undefined {
   if (!WIDTH_RE.test(value)) return undefined;
   if (RATIO_RE.test(value)) {
     const ratio = Number(value);
-    return ratio > 0 ? { "--lkes-col-grow": ratio } : undefined;
+    return ratio > 0 ? { "--star-col-grow": ratio } : undefined;
   }
-  return { "--lkes-col-basis": value };
+  return { "--star-col-basis": value };
 }
 
 /**

@@ -2,14 +2,17 @@
  * @file 交互式图表视图（客户端）
  * @description 卡片结构：顶部工具栏 + 图表区（或源码区）+ 右下角悬浮缩放条。
  *   未出图前一律显示源码——无 JS、加载失败、超限、空源码四种情况都不会白屏。
- *   图表区里手势绑在「视口」层：整块区域都能拖，不再只有图片本身能拖。
+ *   图表区手势与导出逻辑保留；工具栏、缩放按钮、加载/错误提示迁移到 StarUI 组件与令牌。
  * @created 2026-11-01 21:30
- * @updated 2026-11-02 23:12 变换层改用回调 ref，transform 交由 use-zoom 直写（手势期不再触发重渲染）
+ * @updated 2026-12-15 UI 迁移到 @heikeson/starui（IconButton / Spinner / Alert）
  */
 
 "use client";
 
 import { useEffect, useRef, useState, type ReactElement } from "react";
+import { Alert } from "@heikeson/starui/alert";
+import { IconButton } from "@heikeson/starui/icon-button";
+import { Spinner } from "@heikeson/starui/spinner";
 import { useUIText } from "../internal/text";
 import type { MermaidProps } from "../components/mermaid-placeholder";
 import { downloadPng, downloadSvg } from "./export";
@@ -130,35 +133,54 @@ export default function MermaidChart({ raw, code, title, height, tooLarge }: Mer
           </div>
         ) : (
           // 限高直接落在源码块上，body 不限高，百分比高度才不会失效（`overflow` 仍能滚动）
-          <pre className="lkes-mermaid-source" style={{ maxHeight: heightLimit ? `${heightLimit}px` : undefined }}>
+          <pre
+            className="lkes-mermaid-source"
+            data-star-scroll=""
+            style={{ maxHeight: heightLimit ? `${heightLimit}px` : undefined }}
+          >
             <code>{source}</code>
           </pre>
         )}
       </div>
-      {status === "loading" ? <p className="lkes-mermaid-hint">{text.mermaidLoading}</p> : null}
-      {error ? (
-        <p className="lkes-mermaid-error">
-          {text.mermaidErrorPrefix}
-          {error}
-          {text.mermaidErrorSuffix}
+      {status === "loading" ? (
+        <p className="lkes-mermaid-hint">
+          <Spinner size="sm" label={text.mermaidLoading} showLabel />
         </p>
+      ) : null}
+      {error ? (
+        <Alert
+          tone="danger"
+          title={`${text.mermaidErrorPrefix}${error}${text.mermaidErrorSuffix}`}
+          showBar={false}
+          className="lkes-mermaid-error"
+        />
       ) : null}
       {ready ? (
         <div className="lkes-mermaid-zoom" role="group" aria-label={text.mermaidZoomGroup}>
-          <button type="button" onClick={zoom.zoomIn} aria-label={text.mermaidZoomIn} title={text.mermaidZoomIn}>
-            <ZoomInIcon />
-          </button>
-          <button type="button" onClick={zoom.zoomOut} aria-label={text.mermaidZoomOut} title={text.mermaidZoomOut}>
-            <ZoomOutIcon />
-          </button>
-          <button
-            type="button"
+          <IconButton
+            type="text"
+            size="sm"
+            icon={<ZoomInIcon />}
+            label={text.mermaidZoomIn}
+            tooltip={text.mermaidZoomIn}
+            onClick={zoom.zoomIn}
+          />
+          <IconButton
+            type="text"
+            size="sm"
+            icon={<ZoomOutIcon />}
+            label={text.mermaidZoomOut}
+            tooltip={text.mermaidZoomOut}
+            onClick={zoom.zoomOut}
+          />
+          <IconButton
+            type="text"
+            size="sm"
+            icon={<ResetIcon />}
+            label={text.mermaidZoomReset}
+            tooltip={text.mermaidResetTitle}
             onClick={zoom.reset}
-            aria-label={text.mermaidZoomReset}
-            title={text.mermaidResetTitle}
-          >
-            <ResetIcon />
-          </button>
+          />
         </div>
       ) : null}
     </figure>

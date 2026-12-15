@@ -2,9 +2,9 @@
  * @file CodeMirror 封装
  * @description 只做三件事：挂载编辑器、把文本变更回传、把选区回传。
  *   文档模型就是 Markdown 文本本身，不引入第二份 AST。
- *   主题走 CSS 变量（`--lkes-*`），不写死色值。
+ *   主题走 StarUI CSS 变量（`--star-*`），不写死色值。
  * @created 2026-10-24 21:02
- * @updated 2026-11-02 10:46 新增 Markdown 动作快捷键（加粗/斜体/删除线/行内码/标题/引用/列表）
+ * @updated 2026-12-15 17:25 行号字色直接使用 --star-fg-3
  */
 
 "use client";
@@ -119,7 +119,7 @@ const THEME = EditorView.theme({
   ".cm-gutters": {
     backgroundColor: "transparent",
     border: "none",
-    color: "var(--lkes-muted, #6b7280)",
+    color: "var(--star-fg-3, #6b7280)",
   },
   ".cm-activeLine": { backgroundColor: "transparent" },
   // 文本光标：默认 1px 太细不容易看见，加粗到 2px 并跟随主题前景色
@@ -204,6 +204,9 @@ export function createEditor(options: CreateEditorOptions): EditorHandle {
       ],
     }),
   });
+
+  // 编辑器滚动区接入 StarUI 滚动条样式（细圆角、随材质包令牌变化）
+  view.scrollDOM.setAttribute("data-star-scroll", "");
 
   return {
     view,

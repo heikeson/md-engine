@@ -1,40 +1,34 @@
 /**
  * @file 提示框（`<Callout>`）
- * @description 按 `type` 映射图标与配色，标题可选；无标题时图标与正文同行。
- *   `type` 支持 fumadocs 别名（warn / error / success / idea），只映射到既有配色，
- *   不新增视觉分支（语法只增不改）。
+ * @description 基于 StarUI Alert 实现：`type` 映射到 Alert 语气，标题 / 自定义图标 / 正文保留原语义，
+ *   fumadocs 别名（warn / error / success / idea）只映射到既有语气，不新增视觉分支。
  * @created 2026-09-03 21:54
- * @updated 2026-11-09 10:20 补齐文件头（@file / @description / @created）；类名合并改走 cn()
+ * @updated 2026-12-15 迁移到 @heikeson/starui 实现，随材质包换肤
  */
 
 "use client";
 
-import {
-  AlertCircle,
-  AlertTriangle,
-  Info,
-  Lightbulb,
-  XCircle,
-  type LucideIcon,
-} from "lucide-react";
 import type { ReactNode } from "react";
+import { Alert } from "@heikeson/starui/alert";
 import { cn } from "../internal/cn";
 
-type CalloutType = "note" | "tip" | "important" | "warning" | "caution" | "info" | "danger";
+/** 提示语气（与 StarUI Alert 对齐） */
+type AlertTone = "info" | "success" | "warning" | "danger" | "neutral";
 
-const TYPE_MAP: Record<CalloutType | string, { icon: LucideIcon; cls: string; label: string }> = {
-  note: { icon: Info, cls: "callout-note", label: "注意" },
-  info: { icon: Info, cls: "callout-note", label: "信息" },
-  tip: { icon: Lightbulb, cls: "callout-tip", label: "提示" },
-  important: { icon: AlertCircle, cls: "callout-important", label: "重要" },
-  warning: { icon: AlertTriangle, cls: "callout-warning", label: "警告" },
-  caution: { icon: XCircle, cls: "callout-caution", label: "小心" },
-  danger: { icon: XCircle, cls: "callout-caution", label: "危险" },
-  // fumadocs 风格别名：只映射到既有配色，不新增视觉分支（语法只增不改）
-  warn: { icon: AlertTriangle, cls: "callout-warning", label: "警告" },
-  error: { icon: XCircle, cls: "callout-caution", label: "错误" },
-  success: { icon: Lightbulb, cls: "callout-tip", label: "成功" },
-  idea: { icon: Lightbulb, cls: "callout-tip", label: "想法" },
+/** 类型 → 语气 / 兼容语义类 */
+const TYPE_MAP: Record<string, { tone: AlertTone; cls: string }> = {
+  note: { tone: "info", cls: "callout-note" },
+  info: { tone: "info", cls: "callout-note" },
+  tip: { tone: "success", cls: "callout-tip" },
+  important: { tone: "warning", cls: "callout-important" },
+  warning: { tone: "warning", cls: "callout-warning" },
+  caution: { tone: "danger", cls: "callout-caution" },
+  danger: { tone: "danger", cls: "callout-caution" },
+  // fumadocs 风格别名：只映射到既有语气，不新增视觉分支（语法只增不改）
+  warn: { tone: "warning", cls: "callout-warning" },
+  error: { tone: "danger", cls: "callout-caution" },
+  success: { tone: "success", cls: "callout-tip" },
+  idea: { tone: "success", cls: "callout-tip" },
 };
 
 /**
@@ -55,33 +49,26 @@ export default function Callout({
   children?: ReactNode;
 }) {
   const meta = TYPE_MAP[type] ?? TYPE_MAP.note;
-  const Icon = meta.icon;
-  // 字符串图标包一层固定尺寸的 span（与 lucide 图标同为 16×16，对齐规则一致）；
-  // 节点原样渲染，交给使用方控制样式
+  // 字符串图标包一层固定尺寸 span；节点原样渲染；缺省时使用 Alert 按语气生成的默认图标
   const iconNode =
     icon === undefined || icon === null || icon === ""
-      ? <Icon className="callout-icon" />
+      ? undefined
       : typeof icon === "string"
-        ? <span className="callout-icon-text" role="img" aria-label={icon}>{icon}</span>
+        ? (
+            <span role="img" aria-label={icon}>
+              {icon}
+            </span>
+          )
         : icon;
 
   return (
-    <div className={cn("callout", meta.cls)}>
-      {title ? (
-        <>
-          <div className="callout-title">
-            {iconNode}
-            <span>{title}</span>
-          </div>
-          <div className="callout-body">{children}</div>
-        </>
-      ) : (
-        // 无标题：图标与正文同行，不补默认标签（避免凭空多出"注意/警告"一行）
-        <div className="callout-inline">
-          {iconNode}
-          <div className="callout-body">{children}</div>
-        </div>
-      )}
-    </div>
+    <Alert
+      tone={meta.tone}
+      title={title ?? ""}
+      description={<div className="callout-body">{children}</div>}
+      icon={iconNode}
+      className={cn("callout", meta.cls, !title && "callout-inline")}
+      data-callout-type={type}
+    />
   );
 }

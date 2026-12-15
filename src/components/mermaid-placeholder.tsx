@@ -97,7 +97,7 @@ export default function MermaidPlaceholder({
         </div>
       </div>
       <div className="lkes-mermaid-body" style={{ maxHeight: viewportHeight(height) }}>
-        <pre className="lkes-mermaid-source">
+        <pre className="lkes-mermaid-source" data-star-scroll="">
           <code>{source}</code>
         </pre>
       </div>

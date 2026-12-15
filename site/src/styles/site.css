@@ -5,12 +5,15 @@
  * @created 2026-11-02 01:05
  *   否则未分层重置会压过包内 @layer lkes.components（Tabs 选中态失效即此因）
  * @updated 2026-11-02 20:46 层序加 site（低于组件层）：docs.css 的正文链接/表格覆写不再压过包内组件样式
+ * @updated 2026-12-15 18:39 层序显式声明 StarUI 各层，确保 lkes.components 高于 StarUI utilities（修复 h-full 等工具类压过引擎样式）
  */
 
 /* 层序必须在任何 @import 之前声明：先出现的层优先级更低。
    site 层放站点对正文的排版覆写（docs.css 的链接/表格），必须低于 lkes.components，
-   否则站点规则会压掉包内组件样式；reset 垫在最底 */
-@layer reset, site, lkes.components;
+   否则站点规则会压掉包内组件样式；reset 垫在最底。
+   StarUI 的 properties/theme/base/components/utilities/starui 层必须排在这里且位于
+   lkes.components 之前，否则工具类（如分隔线的 h-full）会压过引擎组件样式 */
+@layer reset, site, properties, theme, base, components, utilities, starui, lkes.components;
 
 @import "../../../styles/index.css";
 @import "./tokens.css";

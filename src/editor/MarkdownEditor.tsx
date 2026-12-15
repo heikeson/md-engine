@@ -9,6 +9,7 @@
  *   CodeMirror 的 Compartment 重配，因此切语言不会丢光标、选区、滚动位置与撤销栈。
  * @created 2026-10-24 21:12
  * @updated 2026-11-28 14:20 插入骨架的占位文字随语言变化（文案表透传给 blockSnippet）
+ * @updated 2026-12-15 18:39 工具栏拆成可滚动主区与固定视图区，窄屏下插入组件横向滚动不换行
  */
 
 "use client";
@@ -283,66 +284,80 @@ function EditorShell({ value, onChange, view = "split", config, fullscreen, onTo
   return (
     <div className="md-editor">
       <div className="md-editor-toolbar" role="toolbar" aria-label={text.editorViewGroup}>
-        {WRAP_ITEMS.map((item) => (
-          <Button
-            key={item.key}
-            type="text"
+        <div className="md-editor-toolbar-main">
+          {WRAP_ITEMS.map((item) => (
+            <Button
+              key={item.key}
+              type="text"
+              size="sm"
+              onClick={() =>
+                applyLive((doc, sel) =>
+                  wrapSelection(doc, sel, item.before, item.after, text.editorWrapPlaceholder),
+                )
+              }
+              disabled={config?.readOnly}
+            >
+              {text[item.labelKey]}
+            </Button>
+          ))}
+          {/* 内联高度兜底：宿主若调整了 CSS 层顺序，StarUI 分隔线的 h-full 会压过组件层 */}
+          <Separator
+            orientation="vertical"
             size="sm"
-            onClick={() =>
-              applyLive((doc, sel) =>
-                wrapSelection(doc, sel, item.before, item.after, text.editorWrapPlaceholder),
-              )
-            }
-            disabled={config?.readOnly}
-          >
-            {text[item.labelKey]}
-          </Button>
-        ))}
-        <Separator orientation="vertical" size="sm" className="md-editor-sep" />
-        {LINE_ITEMS.map((item) => (
-          <Button
-            key={item.key}
-            type="text"
+            className="md-editor-sep"
+            style={{ height: "1rem" }}
+          />
+          {LINE_ITEMS.map((item) => (
+            <Button
+              key={item.key}
+              type="text"
+              size="sm"
+              onClick={() => applyLive((doc, sel) => toggleLinePrefix(doc, sel, item.prefix))}
+              disabled={config?.readOnly}
+            >
+              {text[item.labelKey]}
+            </Button>
+          ))}
+          <Separator
+            orientation="vertical"
             size="sm"
-            onClick={() => applyLive((doc, sel) => toggleLinePrefix(doc, sel, item.prefix))}
-            disabled={config?.readOnly}
-          >
-            {text[item.labelKey]}
-          </Button>
-        ))}
-        <Separator orientation="vertical" size="sm" className="md-editor-sep" />
-        {INSERTABLE_BLOCKS.map((name) => (
-          <Button
-            key={name}
-            type="text"
+            className="md-editor-sep"
+            style={{ height: "1rem" }}
+          />
+          {INSERTABLE_BLOCKS.map((name) => (
+            <Button
+              key={name}
+              type="text"
+              size="sm"
+              // 按钮文字是 Markdown 里的组件标识符，不翻译；提示文案与骨架占位文字本地化
+              title={t("editorInsertBlock", { name })}
+              onClick={() =>
+                applyLive((doc, sel) => insertBlockAt(doc, sel.start, blockSnippet(name, text)))
+              }
+              disabled={config?.readOnly}
+            >
+              {name}
+            </Button>
+          ))}
+        </div>
+        <div className="md-editor-toolbar-actions">
+          <Segmented
             size="sm"
-            // 按钮文字是 Markdown 里的组件标识符，不翻译；提示文案与骨架占位文字本地化
-            title={t("editorInsertBlock", { name })}
-            onClick={() =>
-              applyLive((doc, sel) => insertBlockAt(doc, sel.start, blockSnippet(name, text)))
-            }
-            disabled={config?.readOnly}
-          >
-            {name}
-          </Button>
-        ))}
-        <span className="md-editor-grow" />
-        <Segmented
-          size="sm"
-          value={viewMode}
-          options={VIEW_OPTIONS.map((option) => ({
-            value: option.value,
-            label: text[option.labelKey],
-          }))}
-          onValueChange={(value) => setViewMode(value as EditorView)}
-          aria-label={text.editorViewGroup}
-          className="md-editor-views"
-        />
-        {onToggleFullscreen ? (
-          <Button type="default" size="sm" onClick={onToggleFullscreen}>
-            {fullscreen ? text.editorExitFullscreen : text.editorFullscreen}
-          </Button>
-        ) : null}
+            value={viewMode}
+            options={VIEW_OPTIONS.map((option) => ({
+              value: option.value,
+              label: text[option.labelKey],
+            }))}
+            onValueChange={(value) => setViewMode(value as EditorView)}
+            aria-label={text.editorViewGroup}
+            className="md-editor-views"
+          />
+          {onToggleFullscreen ? (
+            <Button type="default" size="sm" onClick={onToggleFullscreen}>
+              {fullscreen ? text.editorExitFullscreen : text.editorFullscreen}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <div className="md-editor-body">

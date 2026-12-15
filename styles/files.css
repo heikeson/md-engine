@@ -1,8 +1,10 @@
 /**
  * @file Files 文件树样式（Files / Folder / File）
  * @description 原生 details 折叠，零 JS；颜色 / 圆角 / 字体走 --star-* 令牌，随材质包换肤。
+ *   展开 / 收起用 CSS 原生块尺寸插值 + ::details-content 过渡，不依赖 StarUI 动效。
  * @created 2026-10-27 13:43
  * @updated 2026-12-15 令牌迁移到 --star-*
+ * @updated 2026-12-15 19:45 文件树目录补充展开 / 收起过渡（高度 + 淡入），支持减弱动效偏好
  */
 
 @layer lkes.components {
@@ -43,7 +45,7 @@
   .prose-site .files-chevron {
     display: inline-flex;
     flex-shrink: 0;
-    transition: transform 200ms ease;
+    transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .prose-site .files-folder[open] > summary .files-chevron {
@@ -64,6 +66,42 @@
     margin-inline-start: 0.75rem;
     padding-inline-start: 0.5rem;
     border-inline-start: 1px solid color-mix(in oklab, var(--star-border) 70%, transparent);
+  }
+
+  /* 目录展开 / 收起动画：details 原生内容伪元素从 0 插值到 auto，关闭时反放；
+     零客户端 JS、不依赖 StarUI。缺少任一特性时整段跳过，退回 details 原生瞬时开合 */
+  @supports selector(::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+    .prose-site .files-folder {
+      interpolate-size: allow-keywords;
+    }
+
+    .prose-site .files-folder::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      opacity: 0;
+      transition:
+        block-size 220ms cubic-bezier(0.2, 0, 0, 1),
+        opacity 160ms ease,
+        content-visibility 220ms allow-discrete;
+      transition-behavior: allow-discrete;
+    }
+
+    .prose-site .files-folder[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .prose-site .files-folder::details-content {
+        transition: none;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prose-site .files-chevron {
+      transition: none;
+    }
   }
 
   .prose-site .files-icon {

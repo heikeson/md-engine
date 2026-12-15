@@ -16,17 +16,24 @@ the mdast just like headings and lists. They therefore carry position info, can 
 to the source, and can be swapped for your own component as a whole block. Run `md → AST → md` and
 the text comes back byte for byte.
 
+For a full guide after installing, read [使用文档.en.md](./使用文档.en.md) (Chinese:
+[使用文档.md](./使用文档.md)); for signatures, diagnostic codes and compatibility boundaries, see
+[the integration contract](./对接契约.en.md) (Chinese: [对接契约.md](./对接契约.md)).
+
 ## Install
 
 ```bash
-npm install @heikeson/md-engine
+npm install @heikeson/md-engine @heikeson/starui
+# only when interactive Mermaid diagrams are needed
+npm install mermaid
 ```
 
-Requires React 19 or later. The package ships ESM only; older Jest or webpack 4 setups need their
-own interop layer. Styles are plain CSS and have nothing to do with Tailwind — they render fine even
-if the host defines no theme variables.
+- Requires React 19 or later;
+- `@heikeson/starui` is a required peer, supplying component tokens and precompiled styles;
+- `mermaid` is an optional peer — without it, `<Mermaid>` renders as source;
+- The package ships ESM only; older Jest or webpack 4 setups need their own interop layer.
 
-## Rendering
+## Quick start
 
 ```tsx
 import { MarkdownRenderer } from "@heikeson/md-engine";
@@ -37,10 +44,8 @@ export default function Article({ content }: { content: string }) {
 }
 ```
 
-Do not drop `prose-site` — the styles for all eleven containers hang off it. Mermaid uses
-`.lkes-mermaid` and the editor uses `.md-editor`, neither of which you need here.
-
-Parsing and rendering never touch `window` or `document`, so the server can call them directly.
+Do not drop `prose-site` — the styles for all eleven containers hang off it. Parsing and rendering
+never touch `window` or `document`, so the server can call them directly and prerendering works too.
 
 ## Containers
 
@@ -62,57 +67,18 @@ Parsing and rendering never touch `window` or `document`, so the server can call
 
 ```md
 <Tabs>
-  <Tab value="npm">npm install @heikeson/md-engine</Tab>
-  <Tab value="pnpm">pnpm add @heikeson/md-engine</Tab>
+  <Tab value="npm">npm install @heikeson/md-engine @heikeson/starui</Tab>
+  <Tab value="pnpm">pnpm add @heikeson/md-engine @heikeson/starui</Tab>
 </Tabs>
 
 <Cards>
   <Card title="Quick start" description="Smallest example that renders a section" href="/docs/start" />
 </Cards>
-
-<Columns>
-  <Column width="2">Wide column</Column>
-  <Column width="1">Narrow column</Column>
-</Columns>
-
-<Timeline>
-  <TimelineItem date="2026-11" title="Point">Body</TimelineItem>
-</Timeline>
-
-<Video src="/demo.mp4" poster="/demo.png" caption="Demo" width="60%" />
 ```
 
-`Image` and `Video` share one `width` grammar: `auto` (natural size), `60%` (share of the column),
-`1/3` (fraction), `360` (pixels), `20rem` (length); anything above 100% is clamped to full width.
-`Image` also takes `align` (`left` / `center` / `right`), which positions the whole figure including
-its caption — block alignment, not text wrapping. `Column`'s `width` means something else: a bare
-number splits by ratio, a value with a unit sets a fixed width.
-
-A few hard rules — break them and you get no error, just mangled output:
-
-- Containers must start at column 0. Children may be indented, but body lines indented to 4 spaces
-  are treated as a code block by CommonMark.
-- Only `a="b"` attributes and bare booleans are understood; `{...}` expressions are not supported.
-- Tags outside the whitelist are shown as literal text, contents included. If you want a plain block
-  you can hang a `class` on, use `div`.
-- `Image`, `Video`, `Card` and `File` may self-close; every other container needs a closing tag.
-- Nesting stops at 3 levels; anything deeper is emitted as raw text.
-
-## Parsing and serialization
-
-```ts
-import { parse, serialize, roundtrip, normalizeMarkdown, diagnose } from "@heikeson/md-engine";
-
-const { tree, blocks, diagnostics } = parse(md);
-serialize(tree);          // back to Markdown, preserving shape and blank lines
-roundtrip(md);            // shorthand for the two lines above
-normalizeMarkdown(md);    // when you want unified formatting; serialize does not reformat for you
-diagnose(md);             // diagnostics only, same as parse(md, { blocks: false }).diagnostics
-```
-
-`blocks` is a flat block index carrying document-wide offsets — handy for tables of contents,
-jumping to a location, and scroll sync. When the editor only needs diagnostics, call `diagnose()` and
-skip the full tree conversion.
+Writing rules (containers at column 0, attribute syntax, self-closing tags, nesting limit),
+`Image` / `Video` width values and more examples live in section 3 of
+[使用文档.en.md](./使用文档.en.md#3-container-syntax).
 
 ## Editor
 
@@ -136,84 +102,52 @@ export default function EditorPage() {
 }
 ```
 
-It is a controlled component: `value` is the Markdown text, editing on the left and previewing on the
-right. The snippets the toolbar inserts are generated by `registry.ts`, sharing names and props with
-the parsing rules, so they cannot drift apart. Placeholder text inside those snippets (body, titles,
-diagram nodes) follows the active locale: Chinese yields `内容`, English yields `Content`. Shortcuts go
-through the same implementation as the buttons: `Mod+B`, `Mod+I` and `Mod+E` for bold, italic and inline
-code, `Mod+Shift+S` for strikethrough,
-`Mod+1` for a level-2 heading, `Mod+Shift+Q` for a quote, `Mod+Shift+L` for a list.
+A controlled component: edit on the left, preview on the right, and snippets inserted by the toolbar
+share names and props with the parsing rules. Props, shortcuts and options such as `uploadImage` are
+in section 5 of [使用文档.en.md](./使用文档.en.md#5-editor).
 
-## Diagrams
+## Styles and themes
 
-`<Mermaid>` renders source code only by default. To draw actual diagrams on the page, merge the
-overrides inside a client component:
-
-```tsx
-"use client";
-import { MarkdownRenderer, mdxComponents } from "@heikeson/md-engine";
-import { mermaidComponents } from "@heikeson/md-engine/mermaid";
-
-const components = { ...mdxComponents, ...mermaidComponents };
-
-<MarkdownRenderer content={md} config={{ components }} />;
-```
-
-The key is `Mermaid`, capitalized. Lowercase raises no error — the diagram just stays as source.
-`mermaid` is an optional peer; without it, rendering degrades to source code and parsing/serialization
-are unaffected.
-
-## Locales
-
-Built-in `zh-CN` and `en-US`. Pick a locale bundle with `config.locale`, or override individual strings
-with `config.messages`. To set it once at the root, wrap the app in a Provider:
+Import `@heikeson/md-engine/styles.css` once (it already bundles StarUI's precompiled styles, so no
+Tailwind is required). Colors come directly from StarUI's `--star-*` tokens; add `.dark` or
+`[data-theme="dark"]` on an ancestor to switch to dark. The `plain` material is registered by
+default; to use another material, register packs with StarUI's `StylePackProvider` and pick one with
+`ThemeProvider surface="..."` — wrapped `MarkdownRenderer` / `MarkdownEditor` instances follow
+automatically:
 
 ```tsx
-import { MdEngineProvider } from "@heikeson/md-engine";
+import { ThemeProvider } from "@heikeson/starui";
+import { StylePackProvider } from "@heikeson/starui/theme-provider";
+import { plainStylePack } from "@heikeson/starui/style-packs/plain";
+import { sketchStylePack } from "@heikeson/starui/style-packs/sketch";
 
-<MdEngineProvider locale={locale}>
-  <App />
-</MdEngineProvider>
+<StylePackProvider packs={[plainStylePack, sketchStylePack]}>
+  <ThemeProvider surface="sketch">
+    <MarkdownRenderer content={content} className="prose-site" />
+  </ThemeProvider>
+</StylePackProvider>;
 ```
 
-`locale` must be a controlled value that matches on server and client — usually taken from a URL
-segment or a request header. The library does not read `navigator`, cookies or `<html lang>`, because
-those make the first paint disagree with the server under SSR. If you really need client-side
-detection, call `detectLocale()` inside an effect.
+Material packs have light/dark limits: `tech` and `macos` are dark-only; `vintage`, `geometric`,
+`comic`, `cel` and `clay` are light-only; the rest support both. Token overrides, per-slice imports
+and caveats are covered in section 9 of [使用文档.en.md](./使用文档.en.md#9-styles-themes-and-materials)
+and section 10 of [the integration contract](./对接契约.en.md).
 
-## Swapping components
+## Entries
 
-```tsx
-<MarkdownRenderer
-  content={md}
-  config={{
-    components: { Callout: MyCallout }, // replace just this one, everything else uses the built-in
-    remarkPlugins: [],
-    rehypePlugins: [],                  // must be synchronous, otherwise SSR is unsafe
-    sourcePositions: false,             // only needed for editor scroll sync
-  }}
-/>
+```
+@heikeson/md-engine                 parse, serialize, MarkdownRenderer, Provider
+@heikeson/md-engine/editor          MarkdownEditor
+@heikeson/md-engine/mermaid         interactive diagrams
+@heikeson/md-engine/components      individual container components
+@heikeson/md-engine/locales/zh-CN   locale bundle
+@heikeson/md-engine/locales/en-US
+@heikeson/md-engine/styles.css      all styles in one file
+@heikeson/md-engine/styles/*        per-component style slices
 ```
 
-Inside your own components, read strings with `useUIText()` and format with `useMessage()` using ICU
-syntax.
-
-## Styles
-
-Import `@heikeson/md-engine/styles.css` once. Colors come from standalone `--lkes-*` variables: nine
-tokens with light and dark literals. Add `.dark` or `[data-theme="dark"]` on an ancestor to switch the
-whole thing to dark. The token list and override recipes are in section 10 of
-[the integration contract](./对接契约.en.md).
-
-Importing per component also works — `styles/*.css` is published as-is in the npm package. But the
-tokens live in `tokens.css` alone: import only a slice and you get no `--lkes-*`, so dark mode stops
-working and colors fall back to hardcoded values. Order matters too — `tokens` first, so the
-`components` layer can win over the token layer:
-
-```ts
-import "@heikeson/md-engine/styles/tokens.css";
-import "@heikeson/md-engine/styles/callout.css";
-```
+The main entry exports no editor code at all and does not load Mermaid. When to import each entry
+and the SSR boundaries are in section 10 of [使用文档.en.md](./使用文档.en.md#10-entries-and-ssr-boundaries).
 
 ## Development
 
@@ -229,38 +163,9 @@ Before touching code, read the conventions (contract limits, the checklist for a
 commit and release boundaries) in [contributing](./贡献指南.en.md) (Chinese original:
 [贡献指南.md](./贡献指南.md)).
 
-`dev/`, `docs/` and `site/` are not published; `files` ships only `dist`, `styles`, the READMEs,
-`对接契约.md`, `对接契约.en.md` and `LICENSE`.
-
-```
-src/
-├─ registry.ts      syntax declarations, the single source of truth
-├─ policy.ts        depth trimming, unclosed detection, diagnostics
-├─ parse.ts / blocks.ts
-├─ render.tsx / serialize.ts / format.ts
-├─ syntax/          micromark angle-bracket extension
-├─ components/      container components and mapping
-├─ mermaid/         the /mermaid entry
-├─ editor/          CodeMirror wrapper, toolbar, scroll sync
-└─ locales/         locale bundles
-styles/             plain CSS slices
-```
-
-## Entries
-
-```
-@heikeson/md-engine                 parse, serialize, MarkdownRenderer, Provider
-@heikeson/md-engine/editor          MarkdownEditor
-@heikeson/md-engine/mermaid         interactive diagrams
-@heikeson/md-engine/components      individual container components
-@heikeson/md-engine/locales/zh-CN   locale bundle
-@heikeson/md-engine/locales/en-US
-@heikeson/md-engine/styles.css      all styles in one file
-```
-
-The main entry exports no editor code at all. Full signatures, diagnostic codes and CSS variables live
-in [the integration contract](./对接契约.en.md) (Chinese original: [对接契约.md](./对接契约.md)); version
-history is in [CHANGELOG.md](./CHANGELOG.md) (Chinese).
+The published package ships only `dist`, `styles`, `README.md`, `README.en.md`, `使用文档.md`,
+`使用文档.en.md`, `对接契约.md`, `对接契约.en.md` and `LICENSE`; `dev/`, `docs/` and `site/` are not
+published.
 
 ## Compatibility
 

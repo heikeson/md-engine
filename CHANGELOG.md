@@ -4,13 +4,55 @@
 > @description `@heikeson/md-engine` 的版本更新记录，倒序累积，最新版本在最上方，版本号按语义化版本编号。GitHub Release 正文由 `.github/workflows/release.yml` 按版本段切出，因此版本标题必须写成 `## [X.Y.Z] - YYYY-MM-DD`：段内小节一律 `###` 级，段内不得出现第二个 `##` 标题。
 > @created 2026-10-26 23:37
 > @format 格式基准 Keep a Changelog 1.1.0。新版本按 新增 Added / 变更 Changed / 弃用 Deprecated / 移除 Removed / 修复 Fixed / 安全 Security 六类书写，本版没有变更的类别整段删除；六类之后固定接 `### 升级与使用 Upgrading & Usage` 与 `### 完整变更 Full Changelog`，需要时追加 `### 贡献者 Contributors`。
+> @updated 2026-12-15 20:10 记录 v0.7.0：样式迁移 StarUI `--star-*` 令牌与材质包并内置 plain 材质，编辑器工具栏与目录树适配，新增中英文使用文档
 > @updated 2026-12-04 01:15 按更新后的发布规范：全部 compare 链接改相对写法 `[vA...vB](../../compare/vA...vB)`，补语义化版本声明与四项必齐口径
 > @updated 2026-12-04 00:12 按全局规则迁移：`update.md` 改名 `CHANGELOG.md`，版本标题改为 `## [X.Y.Z] - 日期`，历史段落只动标题行
 > @links 段内链接一律相对形式：compare 写 `[vA...vB](../../compare/vA...vB)`，PR 写 `[#123](../../pull/123)`；每条变更末尾附对应 PR 链接，多条用 `、` 并列。不写 `https://github.com/<owner>/<repo>` 前缀，裸地址 GitHub 不会自动成链。
 > @note 「升级与使用」四项按 npm 包口径落地：数据库固定写「无，本包不落库」；镜像项由「产物」承担，写清 npm 版本与 `dist/` 产物；四项必须齐全，没有内容的写「无」，不能整项省略。
 > @note 历史段落（0.6.1 及更早）由原「更新内容 / 修复内容」机械迁移而来，只改标题行、不动正文，小节沿用合并标签；四项沿用当时的「依赖 / 配置 / 产物 / 回滚」写法。
-> @status 0.6.1 已记录
+> @status 0.7.0 已记录
 > @readonly 由维护者（@heikeson）维护，请勿直接编辑；变更请提 issue
+
+---
+
+## [0.7.0] - 2026-12-15
+
+样式与材质体系整体迁移到 StarUI：组件、编辑器与图表直接用 `--star-*` 令牌与材质包，默认内置 `plain` 材质。`@heikeson/starui` 成为必需 peer（`>=0.17.1`），宿主手写的 `--lkes-*` 覆盖需要改为 `--star-*` 后再升级。
+
+### 新增 Added
+
+- **默认 `plain` 材质**：引擎在无宿主材质上下文时以 `data-star-surface="plain"` 包裹渲染内容，静态样式随 `styles.css` 下发，不再为每个实例重复注入材质样式与 `OrnamentDefs`，SSR 标记体积更小；宿主挂载 StarUI `StylePackProvider` 后沿用宿主材质，并在客户端自动补注册 `plain`，切换材质时组件与图表一起变。
+- **宿主材质与令牌接入**：`ThemeProvider` 设置的色板、圆角、字体、阴影经 `--star-*` 直接作用于引擎组件与自定义结构（Files / Columns / TypeTable / Video / Mermaid / 编辑器外壳）；`对接契约.md` 更新安装步骤、材质注册示例与常用令牌表。
+- **文件树目录展开 / 收起过渡**：`<Folder>` 用原生 `::details-content` 做高度与淡入过渡，零 JS、不依赖 StarUI，`prefers-reduced-motion: reduce` 下关闭；不支持的浏览器退回瞬时开合。
+- **使用文档与文档站**：新增 `使用文档.md` / `使用文档.en.md` 并纳入 npm 发布包，README（中英）重写为用户向入口；文档站新增外部接入指南（中英）、Playground 材质切换与 `--star-*` 覆盖演示，并修正 SSR 依赖内联导致的客户端 hydration 报错。
+
+### 变更 Changed
+
+- **样式令牌迁移**：组件、编辑器与图表样式改用 StarUI `--star-*` 令牌（原 `--lkes-*` 令牌映射与包内亮 / 暗字面量令牌移除）；组件 UI 基于 `@heikeson/starui` 实现，`styles/tokens.css` 只引入其 `styles.standalone.css` 与默认 `plain` 材质静态样式 `styles/plain-pack.css`，样式层序为 StarUI 各层在前、`lkes.components` 在后。
+- **Mermaid 配色**：默认从 `--star-*` 派生一组 `--star-chart-*`（随材质与明暗切换），原 `--lkes-chart-*` 不再使用；`configureChartTheme()` 的 JS 配置仍为最高优先级，PNG 导出底色改用 `--star-chart-bg`。
+- **编辑器工具栏**：拆分为可滚动主区（格式、列表、组件插入）与固定操作区（视图切换、全屏）；宽屏主区分组折行，`<=720px` 时主区单行横向滚动、操作区固定在右侧；按钮统一为小号，分隔线固定为 `1rem` 高度。
+- **依赖口径**：`@heikeson/starui` peer 要求由 `>=0.16.0` 提高至 `>=0.17.1`，开发依赖同步升至 `0.17.1`；无新增运行时依赖。
+- **文档与样例**：`贡献指南.md` / 对接契约（中英）与开发样例同步 StarUI 令牌与材质包写法；站点快速开始页版本对齐 `0.7.0` 与 `@heikeson/starui >=0.17.1`。
+
+### 移除 Removed
+
+- 移除包内 `--lkes-*` 令牌定义与映射、`lkes.tokens` 层及 `--lkes-chart-*` 图表配色变量；宿主按 `--lkes-*` 做的换肤覆盖不再生效，请改为覆盖 `--star-*`。
+
+### 修复 Fixed
+
+- **工具类层序压过引擎样式**：编辑器分隔线增加固定高度兜底，宿主即使调整全局层序，StarUI 分隔线的 `h-full` 也不会拉满；文档站显式声明 StarUI 各层 `properties / theme / base / components / utilities / starui` 排在 `lkes.components` 之前，工具类不再压过引擎组件样式。
+- **文档站 hydration 报错**：修正 SSR 依赖内联配置并对 `react` / `react-dom` 去重，首页、文档与 Playground 客户端恢复正常交互。
+
+### 升级与使用 Upgrading & Usage
+
+- **依赖**：`npm install @heikeson/md-engine@0.7.0 @heikeson/starui`；`@heikeson/starui` 为必需 peer，需 `>=0.17.1`；无新增运行时依赖，`mermaid` 仍是可选 peer。
+- **配置**：样式层有破坏性调整——宿主自定义的 `--lkes-*` 覆盖需改为 StarUI `--star-*`，按旧组件内部类名（如 `.step-*`、`.timeline-*`）写的精细覆盖可能不再命中（外层语义钩子如 `.callout`、`.cards`、`.type-table`、`.lkes-mermaid`、`.md-editor` 保留）；Markdown 语法、配置字段、文案键、导出路径与诊断码未变；引擎默认使用 `plain` 材质，宿主可用 `StylePackProvider` + `ThemeProvider` 切换其他材质。
+- **产物**：`dist/` 与 `dist/styles.css` 重新构建（`styles.css` 现汇总 StarUI 预编译样式与默认材质静态样式），npm 发布包新增 `使用文档.md` 与 `使用文档.en.md`；宿主需重新构建一次。
+- **回滚**：把依赖改回 `0.6.1` 并恢复原有 `--lkes-*` 覆盖即可；正文与已存内容不受影响。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.6.1...v0.7.0](../../compare/v0.6.1...v0.7.0)
 
 ---
 

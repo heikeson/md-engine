@@ -3,7 +3,7 @@
 Rendering Markdown with containers takes three steps: install, import the stylesheet, and put `prose-site` on the outer container.
 
 <Callout type="note" title="Version and runtime">
-  This page targets `0.6.1`. The `react` / `react-dom` peers are `>=19`, `@heikeson/starui` is `>=0.16.0`, and `engines.node` is `>=20` (build and publish only, nothing is checked at runtime).
+  This page targets `0.7.0`. The `react` / `react-dom` peers are `>=19`, `@heikeson/starui` is `>=0.17.1`, and `engines.node` is `>=20` (build and publish only, nothing is checked at runtime).
   The package is ESM-only: `exports` provides an `import` condition only, with no CJS entry.
 </Callout>
 

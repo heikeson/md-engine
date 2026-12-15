@@ -3,7 +3,7 @@
 渲染一段带容器的 Markdown 需要三步：安装、引入样式、给外层容器加 `prose-site`。
 
 <Callout type="note" title="版本与环境">
-  本页对 `0.6.1`。peer 依赖 `react` / `react-dom` 为 `>=19`，`@heikeson/starui` 为 `>=0.16.0`，`engines.node` 为 `>=20`（只约束构建与发布，运行时不检查）。
+  本页对 `0.7.0`。peer 依赖 `react` / `react-dom` 为 `>=19`，`@heikeson/starui` 为 `>=0.17.1`，`engines.node` 为 `>=20`（只约束构建与发布，运行时不检查）。
   包是 ESM-only：`exports` 只提供 `import` 条件，没有 CJS 入口。
 </Callout>
 

@@ -3,7 +3,7 @@
  * @description 左：模式切换（图表 / 源码）；右：复制源码、下载 SVG、下载 PNG。
  *   按钮与复制反馈由 StarUI Button / CopyButton 提供，随材质包换肤。
  * @created 2026-11-01 22:29
- * @updated 2026-12-15 迁移到 @heikeson/starui Button / CopyButton 实现
+ * @updated 2026-12-15 20:28 移除 CopyButton 多余的 icon 传参，修复复制源码图标重复
  */
 
 "use client";
@@ -12,7 +12,7 @@ import type { ReactElement } from "react";
 import { Button } from "@heikeson/starui/button";
 import { CopyButton } from "@heikeson/starui/copy-button";
 import { useUIText } from "../internal/text";
-import { CodeIcon, CopyIcon, DownloadIcon, ImageIcon } from "./icons";
+import { CodeIcon, DownloadIcon, ImageIcon } from "./icons";
 
 /** 工具栏参数 */
 export interface MermaidHeaderProps {
@@ -67,7 +67,6 @@ export default function MermaidHeader(props: MermaidHeaderProps): ReactElement {
           label={text.mermaidCopySource}
           copiedLabel={text.mermaidCopied}
           failedLabel={text.mermaidCopySource}
-          icon={<CopyIcon />}
         />
         <Button type="text" size="sm" onClick={onExportSvg} disabled={!canExport} icon={<DownloadIcon />}>
           {text.mermaidDownloadSvg}

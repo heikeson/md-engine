@@ -2,7 +2,7 @@
  * @file Callout 提示框样式
  * @description 视觉主体由 StarUI Alert 提供；这里只保留正文排版与无标题形态的空标题隐藏。
  * @created 2026-10-27 13:43
- * @updated 2026-12-15 迁移到 StarUI Alert，改用 --star-* 令牌
+ * @updated 2026-12-15 20:51 重置 StarUI Alert 内部标题 / 正文外边距并对齐首行图标
  */
 
 @layer lkes.components {
@@ -19,15 +19,24 @@
     margin-top: 0;
   }
 
+  /* 无标题时图标与正文首行居中：正文行高为 1.7 × 0.9375rem = 1.59375rem */
+  .prose-site .callout-inline [data-star-alert-icon] {
+    margin-top: calc((1.59375rem - 1rem) / 2);
+  }
+
   .prose-site .callout [data-star-alert-description] {
+    margin-top: 0.25rem;
     font-size: 0.9375rem;
     line-height: 1.7;
     color: var(--star-fg);
   }
 
+  /* 标题是 <p>，显式清零外边距，避免宿主正文排版把标题推到图标下方 */
   .prose-site .callout [data-star-alert-title] {
+    margin: 0;
     font-size: 0.9375rem;
     font-weight: 600;
+    line-height: 1.25rem;
   }
 
   .prose-site .callout-body > :first-child {

@@ -4,14 +4,39 @@
 > @description `@heikeson/md-engine` 的版本更新记录，倒序累积，最新版本在最上方，版本号按语义化版本编号。GitHub Release 正文由 `.github/workflows/release.yml` 按版本段切出，因此版本标题必须写成 `## [X.Y.Z] - YYYY-MM-DD`：段内小节一律 `###` 级，段内不得出现第二个 `##` 标题。
 > @created 2026-10-26 23:37
 > @format 格式基准 Keep a Changelog 1.1.0。新版本按 新增 Added / 变更 Changed / 弃用 Deprecated / 移除 Removed / 修复 Fixed / 安全 Security 六类书写，本版没有变更的类别整段删除；六类之后固定接 `### 升级与使用 Upgrading & Usage` 与 `### 完整变更 Full Changelog`，需要时追加 `### 贡献者 Contributors`。
+> @updated 2026-12-15 21:03 记录 v0.7.1：修复 0.7.0 迁移后的 Callout 对齐、Tabs 外框与编辑器工具栏尺寸，并修复 Mermaid 复制按钮图标重复
 > @updated 2026-12-15 20:10 记录 v0.7.0：样式迁移 StarUI `--star-*` 令牌与材质包并内置 plain 材质，编辑器工具栏与目录树适配，新增中英文使用文档
 > @updated 2026-12-04 01:15 按更新后的发布规范：全部 compare 链接改相对写法 `[vA...vB](../../compare/vA...vB)`，补语义化版本声明与四项必齐口径
 > @updated 2026-12-04 00:12 按全局规则迁移：`update.md` 改名 `CHANGELOG.md`，版本标题改为 `## [X.Y.Z] - 日期`，历史段落只动标题行
 > @links 段内链接一律相对形式：compare 写 `[vA...vB](../../compare/vA...vB)`，PR 写 `[#123](../../pull/123)`；每条变更末尾附对应 PR 链接，多条用 `、` 并列。不写 `https://github.com/<owner>/<repo>` 前缀，裸地址 GitHub 不会自动成链。
 > @note 「升级与使用」四项按 npm 包口径落地：数据库固定写「无，本包不落库」；镜像项由「产物」承担，写清 npm 版本与 `dist/` 产物；四项必须齐全，没有内容的写「无」，不能整项省略。
 > @note 历史段落（0.6.1 及更早）由原「更新内容 / 修复内容」机械迁移而来，只改标题行、不动正文，小节沿用合并标签；四项沿用当时的「依赖 / 配置 / 产物 / 回滚」写法。
-> @status 0.7.0 已记录
+> @status 0.7.1 已记录
 > @readonly 由维护者（@heikeson）维护，请勿直接编辑；变更请提 issue
+
+---
+
+## [0.7.1] - 2026-12-15
+
+修复 0.7.0 迁移到 StarUI 后的几处样式回归：Callout 标题错位、Tabs 外框缺失与编辑器工具栏偏大，并修复 Mermaid 复制按钮图标重复。无破坏性变更，升级只需更新版本号。
+
+### 修复 Fixed
+
+- **Callout 标题与图标对齐**：宿主正文的段落外边距会把 `<Callout>` 标题顶到图标下方，正文间距也被撑大 → 清零 Alert 内部标题外边距并固定描述区间距，有标题时图标与标题同行；无标题形态按正文行高让图标与正文首行居中。
+- **Tabs 外框与内边距缺失**：迁移到 StarUI Tabs 后整块外框、标签栏留白和面板内边距丢失，激活项只剩一条下划线 → 恢复整块边框与圆角、标签栏内边距与分隔线、标签按钮尺寸与激活下划线，面板恢复 `1rem` 内边距并去掉根节点默认间距。
+- **编辑器工具栏偏大**：工具栏按钮与视图分段控件套用 StarUI 默认小号尺寸后整体变高变宽，末尾的 `Mermaid` 被挤到第二行 → 按钮恢复为 28px 高、13px 字号、4×8 内边距，分段控件按钮恢复 24px 高且间隙 2px，主区文字按钮去掉透明边框避免宽度膨胀。
+- **Mermaid 复制源码图标重复**：复制按钮同时传入外部图标与 CopyButton 内置图标导致出现两个图标 → 移除多余的 `icon` 传参。
+
+### 升级与使用 Upgrading & Usage
+
+- **依赖**：`npm install @heikeson/md-engine@0.7.1`；无新增或变更依赖，`@heikeson/starui` 仍为必需 peer（`>=0.17.1`），`react` / `react-dom` peer 为 `>=19`，`mermaid` 仍是可选 peer。
+- **配置**：无破坏性变更；Markdown 语法、配置字段、文案键、导出路径与诊断码均未变。
+- **产物**：`dist/` 与 `dist/styles.css` 重新构建（样式修复已打入 `styles.css`）；宿主升级后重新构建一次即可。
+- **回滚**：把依赖改回 `0.7.0` 即可；正文与已存内容不受影响。
+
+### 完整变更 Full Changelog
+
+**Full Changelog**: [v0.7.0...v0.7.1](../../compare/v0.7.0...v0.7.1)
 
 ---
 
